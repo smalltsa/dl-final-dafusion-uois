@@ -100,3 +100,19 @@
 - r15 queue appended 00:40 (backups runs_v100b*.txt.before_r15): w1 LDRes_s11, LDResCP_s11, LRGB50_s33, LDepthRes_s44, LDRes_s44, LRGB50_s44, LCP_s44 | w2 LRGB50_s11, LDCP_s33, LDRes_s33, LDResCP_s33, LDCP_s44, LDResCP_s44, LDepthResCP_s44, LDRes_s22 (drop first if late). Latest start Wed 12/09 16:45 (deadline_guard + train_net cutoff file).
 - r15 smoke 00:29 (queue/smoke_r15.sh, results/smoke_r15.txt): LDRes / LDResCP / LDepthResCP 40 it rc 0, flags resolved in config.yaml, finite loss, ckpt save + reload + 3-img OCID-dev inference rc 0, ~7.5 GB; smoke dirs deleted.
 - OCID dev/sealed split re-verified 00:30 (old/results/splits): 28 vs 61 groups, 0 shared groups/images.
+
+## r16 12/08 21:50 (owner: "schedule both GPUs through Thu 12/10 12:00"; Codex r16 planner xhigh, Claude executed) -- EXPLORATORY, dev only
+- Extension of training: latest start moved from Wed 12/09 16:45 to **Thu 12/10 06:25** (train_cutoff.txt, both deadline_guard.sh replaced).
+  Applied NOW instead of Codex's suggested Wed 17:00 on-card handoff (deviation, Claude): owner-authorized extension; R15 ranking inputs
+  (s11/s33 of the six candidates) are all already running or done, so the rule and its inputs are unchanged; the s44 sealed seats can only
+  become more complete; LDRes_s22 (s22 = discovery evidence) is therefore no longer at risk of the 16:45 drop.
+- At deploy time LRGB50_s33 and LDResCP_s33 were still training (their OCID-dev results did not exist). The list below does not depend on the R15 winner.
+- Appended (backups *.before_r16). w1 after LCP_s44: LDResCP_s22, LDepthResCP_s22, LDepthResCP_s11.
+  w2 after LDRes_s22: LDepthResCP_s33, LDRes12k_s33 (12k iters, CHECKPOINT_PERIOD 3000 -> selection ckpt model_0008999), LCP_s33.
+- Purpose / same-seed parents: copy-paste on the depth-anchored models with and without the depth boundary head
+  (LDResCP vs LDRes; LDepthResCP vs LDepthRes; LDResCP vs LDepthResCP isolates the head with CP on), LCP_s33 vs LOCAL_s33,
+  LDRes12k_s33 vs LDRes_s33 = one-seed compute comparison (40 % fewer updates, cosine compressed to 12k).
+- Expected: w1 starts ~19:33 / ~00:53 / ~06:13 Thu (ends ~11:33); w2 ~21:43 / ~03:03 / ~06:15 Thu (ends ~11:35). Drop policy if late:
+  w2 omit LDRes12k_s33 before it starts if it would push LCP_s33 past 06:25 (else LCP_s33 is the drop); w1 drop LDepthResCP_s11 first.
+- All results reported in the dev section whatever the direction; none of these runs is an R15 candidate input or a sealed seat; no sealed data used.
+  The sealed panel waits for both streams + dev evals to drain (now ~Thu 13:30), with the new runner (see STATUS.md).

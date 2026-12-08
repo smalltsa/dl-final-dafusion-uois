@@ -59,7 +59,7 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
   loading a remapped `.pkl` leaves all 117 pixel-decoder tensors random; we save the init as `.pth` with module metadata
   (`dafusion_swinT_dualinit_v2meta.pth`). Details in `DAF_LOG.md` (12/02).
 - Standard runs: 20,000 iterations, batch 2, base lr 1e-4 cosine, warmup 1,000, AMP, checkpoint every 2,500 (passed on the command
-  line by `uois/scripts/daf_worker.sh`, which overrides the YAML's batch 1 / period 5,000). Exception: LCycle (7.5k iterations).
+  line by `uois/scripts/daf_worker.sh`, which overrides the YAML's batch 1 / period 5,000). Exceptions: LCycle (7.5k), LDRes12k (12k).
   One run ≈ 5 h 20 min on a V100 32 GB with two trainings sharing the card.
 - Checkpoint: the 3/4 checkpoint (`model_0014999` for 20k runs) vs `model_final`, higher TOD-val Overlap F wins, a tie goes to the
   earlier one (`uois/heads/eval_worker.sh`, result in `<run>__SELECTED.txt`).
@@ -96,7 +96,7 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
 4. Report every result in the direction it came out; no cherry-picking seeds. Paired comparisons use the same seed.
 5. **One writer for the card.** The queue files and running workers on the GPU card are managed by the repo owner's agent
    session. Teammates and their agents: propose changes (issue / PR / notes), do not edit live queue files on the card.
-6. Training cutoff: no run may start after **Wed 12/09 16:45** (Taipei) — enforced by `queue/train_cutoff.txt` in `train_net.py`
+6. Training cutoff: no run may start after **Thu 12/10 06:25** (Taipei; moved from Wed 12/09 16:45 by r16, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
    and by `deadline_guard.sh`.
 7. Never commit datasets, checkpoints, sealed results, SSH details or personal information.
 

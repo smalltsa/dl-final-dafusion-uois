@@ -1,1 +1,1 @@
-2026-12-09 16:45  # r13 12/06 (user: run through Wed; v100b alive to 12/21): latest training start (Taipei)
+2026-12-10 06:25  # r16 12/08 (owner: GPUs through Thu 12/10 12:00): latest training start (Taipei)
