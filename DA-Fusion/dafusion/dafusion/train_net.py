@@ -1,6 +1,10 @@
 """DA-Fusion training entrypoint (detectron2). Uses the DA-Fusion dataset mapper and
 the Mask2Former-style optimizer (per-param-group LR/weight-decay, backbone multiplier,
 optional full-model gradient clipping, AMP)."""
+# DL-final 12/06 thread cap: 6-core CPU quota, nproc=72 -> unbounded OpenMP/BLAS threads throttled the GPU job
+import os as _os_tc
+for _k in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+    _os_tc.environ.setdefault(_k, '3')
 import copy
 import itertools
 import json
@@ -9,6 +13,8 @@ import os
 from typing import Any, Dict, List, Set
 
 import torch
+
+torch.set_num_threads(3)  # DL-final 12/06 thread cap
 
 import weakref
 
@@ -245,6 +251,18 @@ def main(args):
 
 
 if __name__ == "__main__":
+    # DL-final r10 (12/05): no training may START or RESUME after this card's latest-start time (Taipei wall clock in
+    # the cutoff file, "YYYY-mm-dd HH:MM"). Missing file = no cutoff; a malformed file raises (= refuses).
+    import sys as _sys, datetime as _dt
+    _cf = os.environ.get("DAF_CUTOFF_FILE", "/root/uois/queue/train_cutoff.txt")
+    if os.path.exists(_cf):
+        _s = open(_cf).read().split("#")[0].strip()
+        if _s:
+            _lim = _dt.datetime.strptime(_s, "%Y-%m-%d %H:%M")
+            _now = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None) + _dt.timedelta(hours=8)
+            if _now >= _lim:
+                print(f"REFUSED_AFTER_CUTOFF now={_now:%Y-%m-%d %H:%M} latest_start={_s} file={_cf}", file=_sys.stderr, flush=True)
+                _sys.exit(3)
     args = default_argument_parser().parse_args()
     launch(main, args.num_gpus, num_machines=args.num_machines, machine_rank=args.machine_rank,
            dist_url=args.dist_url, args=(args,))

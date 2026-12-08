@@ -93,6 +93,8 @@ class DAFusionDatasetMapper:
         _train_ds = cfg.DATASETS.TRAIN[0] if cfg.DATASETS.TRAIN else "uoais_sim"
         self.intrinsics = get_intrinsics("tabletop" if "tabletop" in _train_ds else "uoais_sim")
         self.augmentations = T.AugmentationList(build_augmentation(cfg, is_train))
+        # DL-final CGEO: carry the clean (pre-noise) depth, warped exactly like the GT masks
+        self.seam_geometry = bool(cfg.MODEL.DAFUSION.BOUNDARY_SEAM_GEOMETRY) and is_train
         # SSD-style photometric jitter on RGB only (train-only). Applied directly to the rgb
         # array before the shared geometric transforms, so it never touches the depth modality.
         self.color_aug = cfg.INPUT.COLOR_AUG_SSD and is_train
@@ -221,10 +223,38 @@ class DAFusionDatasetMapper:
         self._pending_height = None
         return np.concatenate(out, axis=-1) if len(out) > 1 else out[0]
 
+    @staticmethod
+    def _support_aug_tod(rgb, seg_path, obj_masks):
+        """DL-final r13b: re-texture TOD's GT table (palette idx 1) minus dilated objects (incl. pasted ones)."""
+        from ..support_aug import SUPPORT, _random_texture
+        if np.random.rand() > SUPPORT["p_apply"]:
+            return rgb
+        idx = np.array(Image.open(seg_path))
+        if idx.ndim == 3:
+            idx = idx[..., 0]
+        region = idx == 1
+        if obj_masks:
+            obj = np.zeros(region.shape, bool)
+            for m in obj_masks:
+                obj |= m
+            k = SUPPORT["dilate_obj"]
+            obj = cv2.dilate(obj.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+            region &= ~obj
+        if region.shape != rgb.shape[:2] or region.mean() < 0.02:
+            return rgb
+        H, W = region.shape
+        tex = _random_texture(H, W, np.random)
+        a = float(np.random.uniform(*SUPPORT["alpha"]))
+        out = rgb.copy()
+        out[region] = (a * tex[region] + (1 - a) * rgb[region]).astype(np.uint8)
+        return out
+
     def _load_source_arrays(self):
         rec = self.cp_records[np.random.randint(len(self.cp_records))]
         s_rgb = utils.read_image(rec["file_name"], format=self.image_format)
         s_depth = self._read_raw(rec["depth_file_name"])
+        if "seg_file_name" in rec:   # DL-final r13: TOD donors carry a palette PNG, not RLE annotations
+            return s_rgb, s_depth, self._read_tabletop_masks(rec["seg_file_name"])
         return s_rgb, s_depth, decode_masks(rec["annotations"])
 
     def __call__(self, dataset_dict):
@@ -244,6 +274,10 @@ class DAFusionDatasetMapper:
             if self.is_train and not cp_masks and not self.keep_empty_neg:
                 return None                      # skip background-only views (no negatives);
                                                  # detectron2 MapDataset resamples another index
+            if self.copy_paste and np.random.rand() < self.cp_prob:   # DL-final r13: was a silent no-op on TOD
+                s_rgb, s_depth, s_masks = self._load_source_arrays()
+                rgb, depth_mm, cp_masks = copy_paste_rgbd(
+                    rgb, depth_mm, cp_masks, s_rgb, s_depth, s_masks, n_paste=self.cp_n)
             depth = self._encode(depth_mm)
         elif self.bitmask_path:
             depth_mm = self._read_raw(dataset_dict["depth_file_name"])
@@ -272,7 +306,9 @@ class DAFusionDatasetMapper:
         # Support-surface re-texturing: RGB only, on the raw arrays, before the geometric
         # transforms. Needs the raw mm depth to fit the plane and the GT masks to protect object
         # pixels; both are available here. cp_masks is already decoded on the bitmask/TOD paths.
-        if self.support_aug and depth_mm is not None:
+        if self.support_aug and depth_mm is not None and "seg_file_name" in dataset_dict:
+            rgb = self._support_aug_tod(rgb, dataset_dict["seg_file_name"], cp_masks)   # DL-final r13b
+        elif self.support_aug and depth_mm is not None:
             _m = cp_masks if cp_masks is not None else decode_masks(
                 dataset_dict.get("annotations", []))
             rgb = randomize_support_surface(rgb, depth_mm, _m)
@@ -307,6 +343,13 @@ class DAFusionDatasetMapper:
         if _drop == "depth" and depth is not None:
             depth = np.broadcast_to(depth.reshape(-1, depth.shape[-1]).mean(0),
                                     depth.shape).astype(depth.dtype)
+        if self.seam_geometry and depth_mm is not None:
+            _d = np.clip(np.rint(depth_mm), 0, 65535).astype(np.uint16)
+            _pk = np.stack([(_d >> 8).astype(np.uint8), (_d & 255).astype(np.uint8),
+                            np.zeros(_d.shape, np.uint8)], axis=-1)
+            _pk = transforms.apply_segmentation(_pk)          # same PIL-NEAREST path as the masks; pad -> 0
+            dataset_dict["seam_depth"] = torch.as_tensor(
+                _pk[..., 0].astype(np.float32) * 256.0 + _pk[..., 1].astype(np.float32))
         dataset_dict["image"] = torch.as_tensor(np.ascontiguousarray(image.transpose(2, 0, 1)))
         if self.input_type != "rgb":
             dataset_dict["depth_image"] = torch.as_tensor(np.ascontiguousarray(depth.transpose(2, 0, 1)).astype("float32"))

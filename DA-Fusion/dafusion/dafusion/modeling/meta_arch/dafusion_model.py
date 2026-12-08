@@ -77,6 +77,7 @@ class DAFusion(nn.Module):
         panoptic_on: bool,
         instance_on: bool,
         test_topk_per_image: int,
+        boundary_source: str = "fused",
     ):
         super().__init__()
         self.backbone = backbone
@@ -93,6 +94,8 @@ class DAFusion(nn.Module):
         self.input_type = input_type
         self.boundary_head = boundary_head
         self.boundary_weight = boundary_weight
+        assert boundary_source in ("fused", "depth_res2"), boundary_source
+        self.boundary_source = boundary_source   # DL-final DHEAD
         self.register_buffer("pixel_mean", torch.Tensor(pixel_mean).view(-1, 1, 1), False)
         self.register_buffer("pixel_std", torch.Tensor(pixel_std).view(-1, 1, 1), False)
         # HHA depth uses its own normalization (it is not natural RGB)
@@ -176,13 +179,17 @@ class DAFusion(nn.Module):
             # fused representation so adjacent instances become separable, without
             # touching the Mask2Former decoder/matcher/mask losses.
             "boundary_head": (BoundaryHead(backbone.output_shape()["res2"].channels,
-                                          cfg.MODEL.DAFUSION.BOUNDARY_HIDDEN)
+                                          cfg.MODEL.DAFUSION.BOUNDARY_HIDDEN,
+                                          contact_weight=cfg.MODEL.DAFUSION.BOUNDARY_CONTACT_WEIGHT,  # DL-final
+                                          contact_radius=cfg.MODEL.DAFUSION.BOUNDARY_CONTACT_RADIUS,
+                                          target_down=cfg.MODEL.DAFUSION.BOUNDARY_TARGET_DOWN)
                               if cfg.MODEL.DAFUSION.BOUNDARY_WEIGHT > 0 else None),
             "boundary_weight": cfg.MODEL.DAFUSION.BOUNDARY_WEIGHT,
             "semantic_on": cfg.MODEL.MASK_FORMER.TEST.SEMANTIC_ON,
             "instance_on": cfg.MODEL.MASK_FORMER.TEST.INSTANCE_ON,
             "panoptic_on": cfg.MODEL.MASK_FORMER.TEST.PANOPTIC_ON,
             "test_topk_per_image": cfg.TEST.DETECTIONS_PER_IMAGE,
+            "boundary_source": cfg.MODEL.DAFUSION.BOUNDARY_SOURCE,
         }
 
     @property
@@ -221,9 +228,19 @@ class DAFusion(nn.Module):
             if self.boundary_head is not None and targets is not None:
                 # Supervised by the morphological edges of the GT instance masks -- free labels,
                 # and the seam between two touching objects is what the model is failing on.
-                b_logits = self.boundary_head(features["res2"])
+                b_feat = features["res2"] if self.boundary_source == "fused" else self.backbone.last_depth_res2
+                b_logits = self.boundary_head(b_feat)
+                sd = None
+                if "seam_depth" in batched_inputs[0]:      # DL-final CGEO: clean depth padded like the masks
+                    h_pad, w_pad = images.tensor.shape[-2:]
+                    sd = []
+                    for x in batched_inputs:
+                        d = x["seam_depth"].to(self.device)
+                        pd_ = torch.zeros((h_pad, w_pad), dtype=torch.float32, device=self.device)
+                        pd_[: d.shape[0], : d.shape[1]] = d
+                        sd.append(pd_)
                 losses["loss_boundary"] = self.boundary_weight * self.boundary_head.loss(
-                    b_logits, [t["masks"] for t in targets])
+                    b_logits, [t["masks"] for t in targets], depths=sd)
             return losses
 
         mask_cls_results = outputs["pred_logits"]

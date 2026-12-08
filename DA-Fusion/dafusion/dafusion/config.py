@@ -218,6 +218,15 @@ def add_dafusion_config(cfg):
     # pts below Overlap F. See modeling/boundary_head.py.
     cfg.MODEL.DAFUSION.BOUNDARY_WEIGHT = 0.0
     cfg.MODEL.DAFUSION.BOUNDARY_HIDDEN = 64
+    # DL-final patch: contact-weighted boundary supervision (defaults = repo behaviour)
+    cfg.MODEL.DAFUSION.BOUNDARY_CONTACT_WEIGHT = 1.0
+    cfg.MODEL.DAFUSION.BOUNDARY_CONTACT_RADIUS = 2
+    cfg.MODEL.DAFUSION.BOUNDARY_TARGET_DOWN = "nearest"
+    # DL-final round-4 variant switches (defaults = repo behaviour)
+    cfg.MODEL.DAFUSION.USE_DS = True                 # False: NODS (no per-modality DS before DC)
+    cfg.MODEL.DAFUSION.DC_MODE = "deformable"        # "local": same-position fusion instead of DC
+    cfg.MODEL.DAFUSION.BOUNDARY_SOURCE = "fused"     # "depth_res2": boundary head on the depth branch res2
+    cfg.MODEL.DAFUSION.BOUNDARY_SEAM_GEOMETRY = False  # True: CGEO, re-rank seam weights by clean-depth gap
     cfg.MODEL.DAFUSION.GEOMETRY_PRIOR = False
     # Per-head decay/blend params instead of one shared across heads. ~8x the bias memory; the
     # highest-resolution stage is 5.76M pairs/image at 480x640, so shared is the default.

@@ -90,6 +90,8 @@ class DualSwinFusionBackbone(Backbone):
                     geom_prior=self.geom_prior,
                     geom_per_head=cfg.MODEL.DAFUSION.GEOM_PER_HEAD,
                     geom_max_pairs=cfg.MODEL.DAFUSION.GEOM_MAX_PAIRS,
+                    use_ds=cfg.MODEL.DAFUSION.USE_DS,
+                    dc_mode=cfg.MODEL.DAFUSION.DC_MODE,
                 )
             # per-stage KV grid size, needed to pool depth onto the key grid
             self._kv_strides = strides
@@ -128,16 +130,20 @@ class DualSwinFusionBackbone(Backbone):
         return z_q, z_k, w_q, w_k
 
     def forward(self, rgb, depth=None):
+        if self.input_type == "depth" and depth is not None:
+            # DL-final fix: depth-only goes through the adapter (4 -> 3 channels) into the single Swin;
+            # the RGB image is not used at all (the original code ran swin_rgb(rgb) first and fed the
+            # raw 4-channel depth into the 3-channel stem).
+            return self.swin_rgb(self.depth_adapter(depth) if self.depth_adapter is not None else depth)
         fr = self.swin_rgb(rgb)
-        if self.input_type == "rgb":
+        if self.input_type in ("rgb", "depth"):
             return fr
-        if self.input_type == "depth":
-            return self.swin_rgb(depth) if depth is not None else fr
         if self.depth_adapter is not None:
             depth_in = self.depth_adapter(depth)
         else:
             depth_in = depth
         fd = self.swin_d(depth_in)
+        self.last_depth_res2 = fd["res2"]       # DL-final DHEAD reads this (training only)
         out = {}
         for i, name in enumerate(self._out_features):
             dt = (self._depth_tokens(depth, fr[name], self._kv_strides[i])
