@@ -1,0 +1,74 @@
+{
+ "ocid_dev|stage0|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1179,
+  "merged_pair_rate": 0.23172169811320756,
+  "merge_events": 757,
+  "unique_merged_pairs_dedup": 197,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.03185171855317617,
+  "missed_rate": 0.012416771639373762
+ },
+ "ocid_dev|stage1|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1179,
+  "merged_pair_rate": 0.23172169811320756,
+  "merge_events": 757,
+  "unique_merged_pairs_dedup": 197,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.03185171855317617,
+  "missed_rate": 0.012416771639373762
+ },
+ "ocid_dev|stage0|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1203,
+  "merged_pair_rate": 0.22909921919634355,
+  "merge_events": 759,
+  "unique_merged_pairs_dedup": 202,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.03185171855317617,
+  "missed_rate": 0.012416771639373762
+ },
+ "ocid_dev|stage1|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1203,
+  "merged_pair_rate": 0.22909921919634355,
+  "merge_events": 759,
+  "unique_merged_pairs_dedup": 202,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.03185171855317617,
+  "missed_rate": 0.012416771639373762
+ },
+ "ocid_dev|stage0|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1243,
+  "merged_pair_rate": 0.2162491301322199,
+  "merge_events": 771,
+  "unique_merged_pairs_dedup": 207,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.03185171855317617,
+  "missed_rate": 0.012416771639373762
+ },
+ "ocid_dev|stage1|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1243,
+  "merged_pair_rate": 0.2162491301322199,
+  "merge_events": 771,
+  "unique_merged_pairs_dedup": 207,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.03185171855317617,
+  "missed_rate": 0.012416771639373762
+ }
+}

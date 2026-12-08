@@ -1,0 +1,7 @@
+LDRes train rc=0 ckpts=[3] cfg=[ COPY_PASTE: false  COPY_PASTE_N: 3  COPY_PASTE_PROB: 0.5  BOUNDARY_SOURCE: depth_res2  DC_MODE: local_depth ] it39=[total_loss: 48.74 loss_boundary: 2.29 max_mem: 7587M ]
+LDRes infer rc=0 RESULT TESTSMOKE_r15_LDRes ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.0000  Boundary F 0.0000  %75 0.0000 | empty views 0 with a prediction 0 | 4 s
+LDResCP train rc=0 ckpts=[3] cfg=[ COPY_PASTE: true  COPY_PASTE_N: 3  COPY_PASTE_PROB: 0.5  BOUNDARY_SOURCE: depth_res2  DC_MODE: local_depth ] it39=[total_loss: 50.93 loss_boundary: 2.771 max_mem: 7635M ]
+LDResCP infer rc=0 RESULT TESTSMOKE_r15_LDResCP ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.4469  Boundary F 0.2198  %75 0.8889 | empty views 0 with a prediction 0 | 4 s
+LDepthResCP train rc=0 ckpts=[3] cfg=[ COPY_PASTE: true  COPY_PASTE_N: 3  COPY_PASTE_PROB: 0.5  BOUNDARY_SOURCE: fused  DC_MODE: local_depth ] it39=[total_loss: 48.8 max_mem: 7450M ]
+LDepthResCP infer rc=0 RESULT TESTSMOKE_r15_LDepthResCP ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.1677  Boundary F 0.0805  %75 0.3889 | empty views 0 with a prediction 0 | 4 s
+SMOKE_R15_DONE 12/08_00:29

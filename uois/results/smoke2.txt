@@ -1,0 +1,10 @@
+CGEO train rc=0 total_loss: 12.99 loss_boundary: 1.997 time: 2.2798 time: 2.7073 time: 0.0278 time: 0.0083 max_mem: 9240M 
+C_s11 ref total_loss: 12.29 loss_boundary: 1.626 
+CGEO infer rc=0 RESULT TESTSMOKE_CGEO ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.9639  Boundary F 0.8034  %75 1.0000 | empty views 0 with a prediction 0 | 10 s
+DEPTH200 infer rc=0 RESULT TESTSMOKE_DEPTH200 ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.4819  Boundary F 0.4152  %75 0.2778 | empty views 0 with a prediction 0 | 10 s
+DHEAD infer rc=0 RESULT TESTSMOKE_DHEAD ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.7819  Boundary F 0.5481  %75 1.0000 | empty views 0 with a prediction 0 | 10 s
+RGB infer rc=0 RESULT TESTSMOKE_RGB ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.9438  Boundary F 0.4626  %75 1.0000 | empty views 0 with a prediction 0 | 10 s
+GPRIOR infer rc=0 RESULT TESTSMOKE_GPRIOR ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.7896  Boundary F 0.6914  %75 0.7222 | empty views 0 with a prediction 0 | 10 s
+/root/uois/heads/depth_swap_test.py:12: DeprecationWarning: Starting with ImageIO v3 the behavior of this function will switch to that of iio.v3.imread. To keep the current behavior (and make this warning disappear) use `import imageio.v2 as imageio` or call `imageio.v2.imread` directly.
+DEPTH swap test: n 100 100 max|score diff| 0.0 mask equal True
+SMOKE2_DONE

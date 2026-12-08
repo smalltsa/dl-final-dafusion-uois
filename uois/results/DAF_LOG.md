@@ -1,0 +1,102 @@
+# DA-Fusion (DL final) — attempt log
+
+## 12/02 env + init (V100b)
+- Env: /root/uois/venv (py3.12, torch 2.5.1+cu121) + detectron2 0.6 @247691a and DA-Fusion MSDA op, both built as wheels on the
+  old V100 (nvcc 12.1 + gcc 12, sm_70) in a separate venv (/workspace/uois/venv_daf) so MSMFormer s op is untouched.
+  DA-Fusion repo teamROBI/DA-Fusion @ c5bf9e0, installed -e with --ignore-requires-python (repo pins py3.10).
+- Init: Mask2Former COCO instance Swin-T (model_final_86143f.pkl, sha256 3c6186d9...) duplicated into swin_rgb/swin_d with
+  tools/remap_coco_init.py (189 backbone tensors each; class head + queries dropped by the tool).
+- FINDING / FIX: loading that remapped .pkl (or a plain .pth) leaves ALL 117 pixel-decoder tensors at random init:
+  MaskFormerHead._load_from_state_dict (meta_arch/mask_former_head.py:23-44) treats a state dict without module
+  version metadata as v1 and renames sem_seg_head.* -> sem_seg_head.pixel_decoder.*, which matches nothing. The repo README
+  only checks the two Swin branches. Fix: save the init as .pth whose OrderedDict carries the model s _metadata
+  (dafusion_swinT_dualinit_v2meta.pth). Verified: swin_rgb 189, swin_d 189, pixel_decoder 117, predictor 171 tensors
+  identical to the checkpoint after load; new modules (DS/DC fusions, depth adapter, class head, queries) start fresh.
+
+## 12/02 14:33 functional smoke (300 fully extracted TOD scenes, extraction still running on the same 6 CPUs)
+- python -m dafusion.train_net, Swin-T dual init (v2meta), batch 1, AMP, 60 iters, warmup 10: rc 0.
+- total_loss 20.03 (iter 19) -> 14.20 (39) -> 12.11 (59); no NaN. ~0.72 s/iter, data_time 0.004 s, max_mem 5.6 GB.
+- Model 87.5M params (vs 461M Swin-L). wandb had to be installed (imported unconditionally); runs use WANDB_MODE=disabled.
+- UCN original on OCID dev re-evaluated on V100b with the new eval_dev.py: F0 0.8825 / F1 0.9108 (old V100 0.8829 / 0.9104;
+  difference = mean-shift randomness, per-image seeds now fixed).
+- TODO D2: timing >= 200 iters after extraction finishes; overfit test on a few fixed images; B/C contact loss.
+
+## 12/02 B/C loss implemented (patch: results/daf_patch_contact.diff, applied by heads/daf_patch_contact.py)
+- Same repo BoundaryHead on fused res2, same loss coefficient for B and C (BOUNDARY_WEIGHT 5.0, chosen a priori = MASK_WEIGHT).
+- C: per-image positive weights: seam edge pixels lambda*k, other edge pixels k, k = N_pos/(lambda*N_seam + N_other) -> same total
+  positive weight as B; images without a seam identical to B. lambda = 4 (a priori), radius 3 px (= merge_metric d=2 adjacency,
+  gap <= 3). Seam = edge pixel of instance i within radius of a different instance (bg / table / padding never count).
+- Target downsampling to stride 4: repo uses nearest, which keeps only ~41% of edge cells (and of seam cells) on real TOD;
+  B and C both use max-pool ("max") so the fix is shared and not part of C-B.
+- Unit tests heads/test_contact_loss.py: 14/14 pass (lambda=1+nearest == repo loss to 1e-6; total positive weight preserved;
+  seam/other ratio == lambda; gap cases; empty image).
+- Real TOD (210 augmented train images via the DA-Fusion mapper): 3.74 inst/img, 46.2% of images have a seam, seam = 7.0% of
+  edge positives (lambda 4 -> ~23% of positive weight), edge positives = 2.43% of stride-4 cells.
+- Smoke 60 it each (seed 11): B total 23.6 -> 11.0, loss_boundary 3.31 -> 2.21; C 24.3 -> 11.6, 3.34 -> 2.23; 0.79 s/it, 5.7 GB.
+
+## 12/02 first real runs (user: "跑訓練啊"; launched before Codex review r2, Codex quota hit until 18:21)
+- Frozen TOD list v1: all 10,585 training_set scenes fully extracted at 14:50 -> random(seed 0) 300 val (results/tod_val_scenes_v1.txt),
+  10,285 train (71,995 views; results/tod_train_scenes_v1.txt). Same list on both GPUs (old V100 copy verified 10285/10285 complete).
+- Settings: SEED 11, IMS_PER_BATCH 2, MAX_ITER 20000, BASE_LR 1e-4 cosine, warmup 1000, AMP, ckpt every 2500.
+- V100b: A_s11 started 14:51 (0.87 s/it, ~4h50m), then C_s11 queued. Old V100: B_s11 started 15:14 (0.86 s/it, 9.1 GB).
+
+## 12/05 01:15-02:30 r10 (Codex r10: scratchpad sealed/out_r10, brief_r10.md) -- sealed panel ready, training cutoff enforced
+- 01:15 laptop rebooted (Kernel-Power 109) -> decider restarted 01:17 (report/backup only since r9). Cards unaffected.
+- LD / BLOCAL 30-iter smoke (scripts/smoke_r9.sh): v100b LD + BLOCAL rc=0, old LD rc=0, finite losses, resolved config
+  DC_MODE local + BOUNDARY_SOURCE depth_res2 (LD) / fused (BLOCAL).
+- OCID sealed labels (made 12/05 00:53 with pack_ocid_labels.py): --check rebuilds the dev npz IDENTICAL and the sealed npz
+  IDENTICAL (122 seqs, 1,642 images, 12,300 GT objects); md5 b085017f5217f665e7ede67588b4c7ef on both cards
+  (v100b results/ocid_sealed_labels.npz, old queue/ocid_sealed_labels.npz); all 1,642 rgb+depth paths exist on both.
+- merge_metric.py differs between cards only in OCID_ROOT (v100b env, old hard-coded to its own path; used only for the
+  raw-id dedup, not for merged_pair_rate) + CRLF. eval_daf.py identical (md5 71a8a4eb...).
+- TOD-test = 4,000 scenes x 7 = 28,000 images -> full set ~26 h/card for 3 models (does not fit the 8 h reserve).
+  **Codex r10: TOD-test-300** = scenes sorted by sha256("DAFusion-r10-TOD300/"+scene), first 300, all 7 views (2,100 imgs).
+  scripts/make_tod300.py; list sealed/record/tod_test300_scenes.txt (md5 1a145d41...), file md5 list tod_test300_files.md5
+  (64639360...); laptop re-derived the same 300 from the 4,000 names. Staged: v100b /root/uois/data/tod_test300,
+  old /workspace/uois/data/tod_test300 (all 6,300 files md5 OK; tar backup /root/uois-contact/tod_test300.tar).
+  r9 latest starts unchanged (v100b Sun 12/06 20:45, old 20:15).
+- **Training cutoff at launch** (Codex r10 item 3): dafusion/train_net.py refuses START and RESUME (rc 3,
+  REFUSED_AFTER_CUTOFF) from the time in queue/train_cutoff.txt (v100b 2026-12-06 20:45, old 2026-12-06 20:15); backup
+  train_net.py.before_cutoff; tests on both cards: past cutoff refuses start + resume without an output dir, real cutoff
+  passes through to config loading. Worker scripts (running since 12/02) untouched; guards kept for queue hygiene.
+- **Sealed runner** scripts/sealed_batch.sh + heads|scripts/eval_daf_sealed.py (made from the live eval_daf.py by
+  make_sealed_eval.py: +ocid_sealed/todtest, separate pred/result roots, atomic json). Starts when training idle + dev
+  evals drained, or FORCE Mon 12/07 04:00 (waits for a still-running training); MANIFEST with ckpt/config/data/code md5
+  before inference (fail closed); order OCID sealed -> OSD -> TOD-test-300; HARD_END Mon 12:00; SEALED_DONE/PARTIAL.
+  Results: v100b /root/uois/sealed, old /root/uois-contact/sealed (not pulled by the decider; open only after both done).
+  Dry run (SEALED_TEST, smoke checkpoints, 3 imgs per set): v100b 6/6 cells valid -> SEALED_DONE.
+  old dry run 3/3 valid -> SEALED_DONE (eval_daf_sealed.py identical on both cards, md5 ed5fd00f...).
+- 02:10 / 02:12 real sealed batches launched (setsid): v100b pid 114047 [B_s44 LOCAL_s44 C_s44], old pid 428474
+  [A_s44 DHEAD_s44 LD_s44]; both log SEALED_WAIT_START (force Mon 04:00, hard end Mon 12:00). old B_s33 started 01:55
+  through the patched train_net (production pass-through check).
+
+## 12/05 11:15 status after VPN outage (laptop VPN flaky 03:00, down ~04:00-11:05; cards unaffected)
+- v100b: DHEAD_s33 DONE 06:35 -> B_s44 START 06:35 (iter ~17.4k at 11:09). old: B_s33 DONE 06:53 -> DHEAD_s44 START 06:53
+  (iter ~16.5k). Dev evals of DHEAD_s33 / B_s33 done 08:19 / 08:32 (both select model_final). Sealed batches still
+  SEALED_WAIT_START (pids 114047 / 428474). No FAIL lines.
+- Paired s33 dev readings (OCID-dev d2 merge, pp, cand - parent): LOCAL-A OF +3.99 BF +6.41 merge -2.14 (s11 +3.77/+6.90/+0.04,
+  s22 +4.04/+7.72/-3.24); DHEAD-B OF +3.06 BF +2.61 merge -4.44 (s11 +2.11/+3.76/-1.69, s22 +2.39/+3.29/-1.24).
+  A alone OCID merge 21.61 / 24.97 / 29.54 (s11/s22/s33): seed spread larger than any effect. C-B at s33 merge -3.31
+  (s11 +1.81, s22 +3.87): sign flips with seed. Sealed s44 panel decides.
+
+## 12/05 16:00 old V100 lent to Lab6 (user: "可以做A DL期末的可以先往後排")
+- old: runs after A_s44 commented '#LAB6HOLD ' in queue/runs_old.txt (backup runs_old.txt.before_lab6hold); waiting sealed
+  batch pid 428474 stopped before it did anything. ~/lab6_runs/code_C/run_v100_r.sh (Lab6 K200 retrain, ~24 h after A_s44)
+  un-comments the queue and relaunches scripts/sealed_batch.sh old when it ends -> LD_s44 should still start before the
+  20:15 cutoff (sealed seat); later old runs (DROPD_s22, B_s55, LOCAL_s55, BLOCAL_s33, LD_s55) probably will not. v100b unchanged.
+12/05_23:47 r11 queue edit (Codex r11): after C_s44 -> LD_s33, BLOCAL_s33, BLOCAL_s22, LD_s22; dropped DHEAD_s55, A_s55, BLOCAL_s55 (no s55 parents: old-V100 B_s55/LOCAL_s55 lost to Lab6 hold); backup runs_v100b.txt.before_r11
+
+## r14 12/07 09:50 (Codex r14 planner, Claude executed; user delegated DL-final decisions)
+- Old V100 idle since 05:16 (static list done), expires 12/08 00:00, latest start 17:00. Queued on old: LRGB30_s11 -> LDepthRes_s11 -> LDepthResRGB30_s22.
+- DEVIATION, logged before start: the s11 replications of the CURRENT stage-A top-2 (vs LOCAL_s22, OCID-dev d=2: LRGB30 dMerge -4.55, LDepthRes -4.42, both merge+quality route; LCP not eligible; LSupport_s22 pending) start before dispatch_r13 stage A decides. Thresholds/ranking unchanged; stage A still ranks all four screens. If LSupport displaces one, that s11 run is extra exploratory evidence, excluded from stage B.
+- Cross-card: s11 runs on old vs LOCAL_s11 parent (trained on v100b). Code/config identical apart from paths (md5 of all DA-Fusion .py + daf_cfg diffed 12/07; train_net.py differs only in cutoff-file path; init weights v2meta md5 47743511...).
+- dispatch_r13.py patched (backup .before_r14): never re-queues a run listed in queue/r14_old_assigned.txt before its give-up time (12/08 00:15) or one already evaluated; after give-up an undelivered replication is queued on v100b. Scratch test 5/5 pass. Old results are copied into results/daf_eval by Claude (SELECTED.txt last).
+- LDepthResRGB30_s22 = exploratory combo (local_depth + RGB dropout 0.3), outside stages A/B/C.
+- LD_s44 late sealed eval: NOT on old (would cost a training slot on the expiring card); planned on v100b when a slot is free, same pinned digests as MANIFEST_old, separate LATE manifest/output, labelled "late, outside pre-registered panel", main table keeps LD_s44 UNAVAILABLE.
+- 12/07 19:49 DEVIATION (user approved): LDCP_s11 appended to w1 queue after stage B; exploratory replication of LDCP_s22, parent LD_s11.
+
+## r15 12/08 00:24 (Codex r15 planner, Claude executed; user: fill the GPU until Wed)
+- Pre-registered final-model rule + r15 sealed panel frozen in results/R15_RULE.md (sha256 bff240b6e8bf12d7..., locked copy R15_RULE.locked.md) BEFORE LDepthRes_s33 or any new-config result exists.
+- r15 queue appended 00:40 (backups runs_v100b*.txt.before_r15): w1 LDRes_s11, LDResCP_s11, LRGB50_s33, LDepthRes_s44, LDRes_s44, LRGB50_s44, LCP_s44 | w2 LRGB50_s11, LDCP_s33, LDRes_s33, LDResCP_s33, LDCP_s44, LDResCP_s44, LDepthResCP_s44, LDRes_s22 (drop first if late). Latest start Wed 12/09 16:45 (deadline_guard + train_net cutoff file).
+- r15 smoke 00:29 (queue/smoke_r15.sh, results/smoke_r15.txt): LDRes / LDResCP / LDepthResCP 40 it rc 0, flags resolved in config.yaml, finite loss, ckpt save + reload + 3-img OCID-dev inference rc 0, ~7.5 GB; smoke dirs deleted.
+- OCID dev/sealed split re-verified 00:30 (old/results/splits): 28 vs 61 groups, 0 shared groups/images.
