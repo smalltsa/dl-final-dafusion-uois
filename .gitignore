@@ -1,0 +1,7 @@
+_raw/
+__pycache__/
+*.py[cod]
+*.pth
+*.pkl
+*.npz
+*.tgz
