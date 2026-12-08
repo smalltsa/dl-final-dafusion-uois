@@ -1,0 +1,9 @@
+# DL final group A (A = DA-Fusion-T, B = + generic boundary head, C = + contact-weighted boundary head)
+_BASE_: dafusion_rgbd_tod_swinT.yaml
+MODEL:
+  WEIGHTS: "/root/uois/ckpt/daf/mask2former/dafusion_swinT_dualinit_v2meta.pth"
+  DAFUSION:
+    BOUNDARY_WEIGHT: 0.0
+    BOUNDARY_CONTACT_WEIGHT: 1.0
+    BOUNDARY_CONTACT_RADIUS: 3
+    BOUNDARY_TARGET_DOWN: "max"

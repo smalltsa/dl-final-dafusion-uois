@@ -1,0 +1,23 @@
+# DL final: DA-Fusion with a Swin-T dual backbone trained on TOD (dataset change vs the paper UOAIS-Sim).
+# Inherits the repo stage-1 recipe (XYZ depth + noise + hole pattern + validity channel + adapter).
+_BASE_: /root/uois/repos/DA-Fusion/dafusion/configs/dafusion_rgbd_uoais_stage1.yaml
+MODEL:
+  WEIGHTS: "/root/uois/ckpt/daf/mask2former/dafusion_swinT_dualinit.pkl"
+  SWIN:
+    EMBED_DIM: 96
+    DEPTHS: [2, 2, 6, 2]
+    NUM_HEADS: [3, 6, 12, 24]
+    WINDOW_SIZE: 7
+    PRETRAIN_IMG_SIZE: 224
+    DROP_PATH_RATE: 0.3
+DATASETS:
+  TRAIN: ("tabletop_train",)
+  TEST: ()
+SOLVER:
+  IMS_PER_BATCH: 1
+  MAX_ITER: 20000
+  WARMUP_ITERS: 1000
+  CHECKPOINT_PERIOD: 5000
+DATALOADER:
+  NUM_WORKERS: 4
+OUTPUT_DIR: "/root/uois/runs/daf/smoke"

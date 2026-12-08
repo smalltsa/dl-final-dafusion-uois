@@ -1,0 +1,27 @@
+{
+ "A": {
+  "time": "12/07 14:38",
+  "eligible": [
+   "LRGB30",
+   "LDepthRes",
+   "LSupport"
+  ],
+  "replicate": [
+   "LRGB30",
+   "LDepthRes"
+  ],
+  "inserted": []
+ },
+ "B": {
+  "time": "12/07 19:48",
+  "passed": [
+   "LDepthRes"
+  ],
+  "s33": [
+   "LDepthRes"
+  ],
+  "inserted": [
+   "LDepthRes_s33 A 33 20000 MODEL.DAFUSION.DC_MODE local_depth"
+  ]
+ }
+}

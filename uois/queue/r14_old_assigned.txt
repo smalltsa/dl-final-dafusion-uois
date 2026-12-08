@@ -1,0 +1,4 @@
+# r14 12/07 (Codex r14): these runs train on the OLD card; Claude copies their OCID-dev bundles to results/daf_eval.
+# After the give-up time (old expires 12/08 00:00) an undelivered one is queued on v100b by stage A/B.
+LRGB30_s11 2026-12-08T00:15
+LDepthRes_s11 2026-12-08T00:15

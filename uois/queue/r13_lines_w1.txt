@@ -1,0 +1,5 @@
+# r13 12/06 worker 1, released after the v100b sealed batch (release_r13.sh). Dispatcher inserts s11/s33 replications above R13_FALLBACKS.
+LDepthRes_s22 A 22 20000 MODEL.DAFUSION.DC_MODE local_depth
+LSupport_s22 A 22 20000 MODEL.DAFUSION.DC_MODE local INPUT.SUPPORT_AUG True
+# R13_FALLBACKS
+LDCP_s22 B 22 20000 MODEL.DAFUSION.DC_MODE local MODEL.DAFUSION.BOUNDARY_SOURCE depth_res2 INPUT.COPY_PASTE True INPUT.COPY_PASTE_PROB 0.5 INPUT.COPY_PASTE_N 3
