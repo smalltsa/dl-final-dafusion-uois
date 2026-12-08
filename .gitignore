@@ -5,3 +5,10 @@ __pycache__/
 *.pkl
 *.npz
 *.tgz
+# never commit sealed / test outputs or predictions
+sealed/
+**/sealed/
+preds/
+**/*__ocid_sealed*
+**/*__osd*
+**/*__todtest*
