@@ -116,3 +116,30 @@
   w2 omit LDRes12k_s33 before it starts if it would push LCP_s33 past 06:25 (else LCP_s33 is the drop); w1 drop LDepthResCP_s11 first.
 - All results reported in the dev section whatever the direction; none of these runs is an R15 candidate input or a sealed seat; no sealed data used.
   The sealed panel waits for both streams + dev evals to drain (now ~Thu 13:30), with the new runner (see STATUS.md).
+
+## R15 APPLIED 12/09 16:50 Taipei (first check at/after Wed 12/09 08:00; Claude executed the frozen rule, no new decisions)
+- Rule file unchanged: R15_RULE.md sha256 bff240b6e8bf12d7... (checked). No check ran between 08:00 and 16:37 (owner's laptop session off);
+  the rule's inputs are fixed results: the last two (LRGB50_s33 merge 12/08 23:15, LDResCP_s33 merge 12/09 01:25) existed before 08:00.
+- Inputs = OCID-dev of each run's SELECTED checkpoint (all model_final for these 12 runs), s11 + s33, d=2 merge out of 5,251 adjacent pairs.
+  LD_s11 comes from results/old_card (trained/evaluated on the old card); all others from v100b daf_eval.
+
+| candidate | s11 OF / BF / merge (pairs) | s33 OF / BF / merge (pairs) | mean merge | mean dOF vs LD | mean dBF vs LD | merge < LD on each seed | status |
+|---|---|---|---|---|---|---|---|
+| LD | 86.99 / 82.00 / 19.41 (1019) | 85.63 / 79.84 / 22.95 (1205) | 21.18 | - | - | - | reference |
+| LDepthRes | 87.86 / 83.74 / 17.63 (926) | 87.54 / 82.97 / 19.41 (1019) | 18.52 | +1.39 | +2.43 | yes | qualifies |
+| LDCP | 87.70 / 82.07 / 16.93 (889) | 86.70 / 81.90 / 18.74 (984) | 17.83 | +0.89 | +1.06 | yes | qualifies |
+| LRGB50 | 88.01 / 82.71 / 16.80 (882) | 87.55 / 82.45 / 17.63 (926) | 17.22 | +1.47 | +1.66 | yes | qualifies |
+| LDRes | 88.17 / 84.18 / 16.45 (864) | 87.53 / 83.34 / 18.28 (960) | 17.37 | +1.54 | +2.84 | yes | qualifies |
+| LDResCP | 88.96 / 84.84 / 15.43 (810) | 89.75 / 85.94 / 13.16 (691) | 14.29 | +3.05 | +4.47 | yes | qualifies |
+
+- **WINNER = LDResCP** (lowest mean merge, no tie). Selected checkpoints: LDResCP_s11 model_final, LDResCP_s33 model_final.
+  Cross-check: tools/compile_results.py and an independent recomputation from the raw ocid_dev.json / merge summary.json agree
+  (stage0 == stage1 merge counts for every input).
+- r15 sealed seats for LDResCP (R15_RULE.md table), s44, from score-free records (worker logs + SELECTED.txt) at 16:45:
+  - LDResCP_s44: trained (DONE 12/09 10:58), SELECTED model_final.pth -> available
+  - LDCP_s44: trained (DONE 12/09 05:39), SELECTED model_final.pth -> available
+  - LDRes_s44: trained (DONE 12/09 08:45), SELECTED model_0014999.pth -> available
+  - LDepthResCP_s44: trained (DONE 12/09 16:16), TOD-val selection PENDING (eval running since 16:17)
+  - LD_s44 (late common reference, outside the pre-registered panel): ckpts in /root/uois/backup_old/LD_s44, SELECTED model_final.pth (old-card record)
+- Both sealed panels stay CLOSED (nothing opened). Next: new R15 sealed runner (winner seat list, fresh manifest/lock/output root, both
+  worker logs checked, digests vs frozen pins before inference) once both training streams + dev evals drain (~Thu 12/10 13:30).

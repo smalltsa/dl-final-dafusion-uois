@@ -1,4 +1,4 @@
-# STATUS — snapshot 2026-12-08 22:00 (Taipei)
+# STATUS — snapshot 2026-12-09 16:55 (Taipei)
 
 Update this file whenever the state changes. Numbers: `RESULTS.md`. Queue files in `uois/queue/` are snapshots of the live ones.
 
@@ -10,8 +10,10 @@ plan `notes/codex_r16_schedule_1208.md`, pre-registered in `DAF_LOG.md`).
 
 | worker | running now | queued after it (in order; r16 additions in bold) |
 |---|---|---|
-| w1 (`queue/runs_v100b.txt`, `dafusion.train_net`) | LRGB50_s33 (start 12/08 16:53, ETA ~22:15) | LDepthRes_s44, LDRes_s44, LRGB50_s44, LCP_s44, **LDResCP_s22, LDepthResCP_s22, LDepthResCP_s11** |
-| w2 (`queue/runs_v100b_w2.txt`, `heads/w2_train.py`) | LDResCP_s33 (start 12/08 19:03, ETA ~00:25) | LDCP_s44, LDResCP_s44, LDepthResCP_s44, LDRes_s22, **LDepthResCP_s33, LDRes12k_s33, LCP_s33** |
+| w1 (`queue/runs_v100b.txt`, `dafusion.train_net`) | LCP_s44 (start 12/09 14:02, ETA ~19:20) | **LDResCP_s22, LDepthResCP_s22, LDepthResCP_s11** |
+| w2 (`queue/runs_v100b_w2.txt`, `heads/w2_train.py`) | LDRes_s22 (start 12/09 16:16, ETA ~21:35) | **LDepthResCP_s33, LDRes12k_s33, LCP_s33** |
+
+All r15 runs before these finished on time (12/09 16:45 check; LDepthResCP_s44 trained, its TOD-val selection eval running).
 
 Latest training start: **Thu 12/10 06:25** (`queue/train_cutoff.txt`, both `deadline_guard.sh` restarted 21:50). Expected last
 starts ~06:13 (w1) / ~06:15 (w2), training ends ~11:35, dev evals drain ~13:30. Drop policy if late: w2 omits LDRes12k_s33 first,
@@ -19,15 +21,15 @@ w1 drops LDepthResCP_s11 first. The old V100 expired 12/08 00:00; its dev summar
 
 ## Final-model selection (R15)
 
-- Still missing: OCID-dev of **LRGB50_s33** and **LDResCP_s33** (expected ~23:30 and ~01:30).
-- Now (mean OCID-dev merge over s11 + s33): LDRes 17.368 < LDCP 17.835 < LDepthRes 18.520 (all qualify); LD 21.18 = reference.
-- In merged pairs out of 5,251 (exact; LDRes has 864 + 960): **LDResCP_s33 <= 1,013** or **LRGB50_s33 <= 941** beats LDRes on mean
-  merge (LDResCP_s11 = 810, LRGB50_s11 = 882). Exactly 1,014 / 942 ties LDRes and the frozen tie-breaks apply (BF, OF, list order).
-  A challenger must also qualify (merge below LD on each seed, mean ΔOF >= 0, mean ΔBF >= 0) and beat the other challenger.
+- **APPLIED 12/09 16:50: winner = LDResCP** (record + full table in `uois/results/DAF_LOG.md`, same text on the card).
+  Mean OCID-dev merge s11+s33: LDResCP 14.29 < LRGB50 17.22 < LDRes 17.37 < LDCP 17.83 < LDepthRes 18.52 (all qualify); LD 21.18.
+  compile_results.py and an independent recomputation from the raw JSON agree.
+- r15 sealed seats (s44): LDResCP (SELECTED model_final), LDCP (model_final), LDRes (model_0014999), LDepthResCP (selection pending,
+  eval running); LD_s44 late reference (model_final, ckpts in card `/root/uois/backup_old/LD_s44`). Both sealed panels still CLOSED.
 
 ## Wednesday 12/09 runbook (owner's agent)
 
-1. **At the first check at/after 08:00 Taipei**: `bash tools/pull_results.sh <host>` + `python tools/compile_results.py`. Write into
+1. (DONE 12/09 16:50) **At the first check at/after 08:00 Taipei**: `bash tools/pull_results.sh <host>` + `python tools/compile_results.py`. Write into
    `uois/results/DAF_LOG.md`: timestamp, every candidate's inputs and eligibility (copy the R15 table), winner, its selected
    checkpoints, the s44 seats for that winner (`R15_RULE.md` table), and which s44 cells are done / pending / missing, from
    score-free records only (worker logs, `SELECTED.txt`). A missing winner checkpoint at sealed time = seat unavailable, no substitute.

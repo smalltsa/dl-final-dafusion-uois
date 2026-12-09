@@ -20,12 +20,12 @@ Candidates ranked on OCID-dev, seeds s11 + s33 only, selected checkpoints. A cha
 | LD | 86.99 / 82.00 / 19.41 | 85.63 / 79.84 / 22.95 | 21.18 | – | – | reference (winner if no challenger qualifies) |
 | LDepthRes | 87.86 / 83.74 / 17.63 | 87.54 / 82.97 / 19.41 | 18.52 | +1.39 | +2.43 | qualifies |
 | LDCP | 87.70 / 82.07 / 16.93 | 86.70 / 81.90 / 18.74 | 17.83 | +0.89 | +1.06 | qualifies |
-| LRGB50 | 88.01 / 82.71 / 16.80 | pending / incomplete | – | – | – | not eligible yet (seed missing) |
+| LRGB50 | 88.01 / 82.71 / 16.80 | 87.55 / 82.45 / 17.63 | 17.22 | +1.47 | +1.66 | qualifies |
 | LDRes | 88.17 / 84.18 / 16.45 | 87.53 / 83.34 / 18.28 | 17.37 | +1.54 | +2.84 | qualifies |
-| LDResCP | 88.96 / 84.84 / 15.43 | pending / incomplete | – | – | – | not eligible yet (seed missing) |
+| LDResCP | 88.96 / 84.84 / 15.43 | 89.75 / 85.94 / 13.16 | 14.29 | +3.05 | +4.47 | qualifies |
 
-Order among qualifying candidates: LDRes (17.368) < LDCP (17.835) < LDepthRes (18.520).
-Winner if the rule were applied to these inputs: **LDRes** (still incomplete, hence not eligible: LRGB50, LDResCP).
+Order among qualifying candidates: LDResCP (14.293) < LRGB50 (17.216) < LDRes (17.368) < LDCP (17.835) < LDepthRes (18.520).
+Winner if the rule were applied to these inputs: **LDResCP**.
 The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei; every candidate's inputs and eligibility are logged in `uois/results/DAF_LOG.md`. An incomplete challenger at that moment is not eligible.
 
 ## Variants
@@ -42,16 +42,16 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LOCAL | A | A with DC_MODE local: same-position fusion norm(rgb + proj(cat(rgb, d))) instead of deformable cross-attention | s11, s22, s33, s44 |
 | BLOCAL | B | B + DC_MODE local | s11, s22, s33, s44 |
 | LD | BLOCAL | B + DC_MODE local + boundary head on depth res2 (= LOCAL + DHEAD) | s11, s22, s33, s44 |
-| LDepthRes | LOCAL | A + DC_MODE local_depth: same-position fusion anchored on depth, norm(d + proj(cat(rgb, d))) | s11, s22, s33 |
-| LDRes | LD | LD with DC_MODE local_depth | s11, s33 |
-| LDCP | LD | LD + copy-paste augmentation (p 0.5, n 3) | s11, s22, s33 |
-| LDResCP | LDRes | LDRes + copy-paste (p 0.5, n 3) | s11 |
+| LDepthRes | LOCAL | A + DC_MODE local_depth: same-position fusion anchored on depth, norm(d + proj(cat(rgb, d))) | s11, s22, s33, s44 |
+| LDRes | LD | LD with DC_MODE local_depth | s11, s33, s44 |
+| LDCP | LD | LD + copy-paste augmentation (p 0.5, n 3) | s11, s22, s33, s44 |
+| LDResCP | LDRes | LDRes + copy-paste (p 0.5, n 3) | s11, s33, s44 |
 | LDepthResCP | LDepthRes | LDepthRes + copy-paste (p 0.5, n 3) | none yet |
 | LDepthResRGB30 | LDepthRes | LDepthRes + RGB modality dropout 0.3 | s22 |
 | LCP | LOCAL | LOCAL + copy-paste (p 0.5, n 3) | s22 |
 | LCP80 | LOCAL | LOCAL + copy-paste (p 0.8, n 5) | s22 |
 | LRGB30 | LOCAL | LOCAL + RGB modality dropout 0.3 | s11, s22 |
-| LRGB50 | LOCAL | LOCAL + RGB modality dropout 0.5 | s11, s22 |
+| LRGB50 | LOCAL | LOCAL + RGB modality dropout 0.5 | s11, s22, s33, s44 |
 | LFreeze | LOCAL | LOCAL with the RGB Swin backbone frozen | s22 |
 | LNormals | LOCAL | LOCAL with depth encoded as depth + surface normals | s22 |
 | LSupport | LOCAL | LOCAL + support-surface (table) re-texturing augmentation | s22 |
@@ -105,12 +105,17 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDepthRes_s11 | final | 97.49 | 94.56 | 2.94 | 87.86 | 83.74 | 80.75 | 17.63 | 0.34 | 1.85 | v100b |
 | LDepthRes_s22 | final | 97.50 | 94.40 | 2.92 | 88.04 | 83.70 | 81.14 | 17.31 | 0.27 | 2.20 | v100b |
 | LDepthRes_s33 | final | 97.51 | 94.61 | 3.08 | 87.54 | 82.97 | 79.07 | 19.41 | 0.22 | 1.87 | v100b |
+| LDepthRes_s44 | final | 97.48 | 94.49 | 3.02 | 88.04 | 83.66 | 81.05 | 17.75 | 0.36 | 1.93 | v100b |
 | LDRes_s11 | final | 97.47 | 94.42 | 2.64 | 88.17 | 84.18 | 81.56 | 16.45 | 0.18 | 1.89 | v100b |
 | LDRes_s33 | final | 97.49 | 94.51 | 3.15 | 87.53 | 83.34 | 79.83 | 18.28 | 0.18 | 1.80 | v100b |
+| LDRes_s44 | 0014999 | 97.59 | 94.43 | 3.11 | 87.06 | 82.93 | 78.02 | 19.84 | 0.36 | 1.73 | v100b |
 | LDCP_s11 | final | 97.10 | 93.93 | 2.45 | 87.70 | 82.07 | 80.69 | 16.93 | 0.50 | 2.05 | v100b |
 | LDCP_s22 | final | 97.20 | 94.15 | 2.43 | 88.86 | 84.48 | 84.37 | 13.22 | 0.49 | 1.98 | v100b |
 | LDCP_s33 | final | 97.01 | 94.18 | 2.80 | 86.70 | 81.90 | 79.46 | 18.74 | 0.34 | 1.85 | v100b |
+| LDCP_s44 | final | 97.32 | 94.36 | 2.77 | 87.78 | 83.26 | 80.42 | 17.98 | 0.23 | 1.87 | v100b |
 | LDResCP_s11 | final | 97.26 | 94.01 | 2.48 | 88.96 | 84.84 | 82.58 | 15.43 | 0.31 | 1.69 | v100b |
+| LDResCP_s33 | final | 97.23 | 94.16 | 2.72 | 89.75 | 85.94 | 85.37 | 13.16 | 0.11 | 1.57 | v100b |
+| LDResCP_s44 | final | 97.23 | 94.15 | 2.54 | 89.90 | 85.93 | 85.14 | 13.22 | 0.22 | 1.75 | v100b |
 | LDepthResRGB30_s22 | final | 97.53 | 94.49 | 3.80 | 87.99 | 83.27 | 79.87 | 17.65 | 0.31 | 2.02 | v100b |
 | LCP_s22 | final | 97.18 | 94.41 | 2.92 | 86.22 | 81.11 | 77.69 | 18.87 | 0.79 | 1.58 | v100b |
 | LCP80_s22 | final | 97.07 | 94.29 | 2.82 | 86.70 | 81.16 | 81.11 | 16.83 | 0.40 | 1.96 | v100b |
@@ -118,6 +123,8 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LRGB30_s22 | final | 97.47 | 94.32 | 3.38 | 87.57 | 82.85 | 79.90 | 17.18 | 0.56 | 1.98 | v100b |
 | LRGB50_s11 | final | 97.40 | 94.17 | 3.42 | 88.01 | 82.71 | 80.51 | 16.80 | 0.36 | 2.18 | v100b |
 | LRGB50_s22 | final | 97.40 | 94.27 | 3.36 | 88.97 | 84.27 | 82.66 | 15.10 | 0.40 | 2.03 | v100b |
+| LRGB50_s33 | final | 97.35 | 94.27 | 3.52 | 87.55 | 82.45 | 79.95 | 17.63 | 0.34 | 1.76 | v100b |
+| LRGB50_s44 | final | 97.47 | 94.20 | 3.56 | 88.91 | 83.30 | 83.41 | 14.13 | 0.43 | 2.07 | v100b |
 | LFreeze_s22 | final | 97.50 | 94.29 | 3.88 | 85.91 | 79.77 | 78.74 | 18.53 | 0.41 | 1.82 | v100b |
 | LNormals_s22 | final | 97.56 | 94.44 | 2.71 | 85.24 | 79.33 | 75.85 | 21.41 | 0.94 | 1.78 | v100b |
 | LSupport_s22 | final | 97.52 | 94.54 | 2.87 | 87.26 | 82.01 | 79.56 | 17.52 | 0.56 | 1.85 | v100b |
@@ -171,12 +178,17 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDepthRes | LOCAL | s11 | +1.93 | +3.95 | -4.02 |
 | LDepthRes | LOCAL | s22 | +2.79 | +4.19 | -4.42 |
 | LDepthRes | LOCAL | s33 | +4.22 | +6.28 | -8.00 |
+| LDepthRes | LOCAL | s44 | +3.44 | +5.33 | -7.12 |
 | LDRes | LD | s11 | +1.18 | +2.18 | -2.95 |
 | LDRes | LD | s33 | +1.90 | +3.50 | -4.67 |
+| LDRes | LD | s44 | +0.30 | +1.80 | -0.59 |
 | LDCP | LD | s11 | +0.72 | +0.07 | -2.48 |
 | LDCP | LD | s22 | +2.35 | +3.57 | -7.85 |
 | LDCP | LD | s33 | +1.07 | +2.06 | -4.21 |
+| LDCP | LD | s44 | +1.02 | +2.13 | -2.46 |
 | LDResCP | LDRes | s11 | +0.79 | +0.65 | -1.03 |
+| LDResCP | LDRes | s33 | +2.23 | +2.60 | -5.12 |
+| LDResCP | LDRes | s44 | +2.84 | +3.00 | -6.63 |
 | LDepthResRGB30 | LDepthRes | s22 | -0.05 | -0.43 | +0.34 |
 | LCP | LOCAL | s22 | +0.98 | +1.60 | -2.86 |
 | LCP80 | LOCAL | s22 | +1.46 | +1.65 | -4.89 |
@@ -184,6 +196,8 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LRGB30 | LOCAL | s22 | +2.32 | +3.33 | -4.55 |
 | LRGB50 | LOCAL | s11 | +2.09 | +2.92 | -4.86 |
 | LRGB50 | LOCAL | s22 | +3.72 | +4.75 | -6.63 |
+| LRGB50 | LOCAL | s33 | +4.22 | +5.76 | -9.77 |
+| LRGB50 | LOCAL | s44 | +4.31 | +4.97 | -10.74 |
 | LFreeze | LOCAL | s22 | +0.66 | +0.26 | -3.20 |
 | LNormals | LOCAL | s22 | -0.01 | -0.19 | -0.32 |
 | LSupport | LOCAL | s22 | +2.01 | +2.50 | -4.21 |
