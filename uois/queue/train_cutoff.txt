@@ -1,1 +1,1 @@
-2026-12-10 06:25  # r16 12/08 (owner: GPUs through Thu 12/10 12:00): latest training start (Taipei)
+2026-12-11 12:00  # r17 12/10 (owner: keep the card busy after Thu 12/10 noon): latest training start (Taipei)

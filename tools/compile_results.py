@@ -54,6 +54,8 @@ VARIANTS = {
     "LSupport": ("LOCAL", "LOCAL + support-surface (table) re-texturing augmentation"),
     "LCycle": ("LOCAL", "LOCAL, short schedule (7.5k iters, lr 3e-5, warmup 200)"),
     "LDRes12k": ("LDRes", "LDRes with 12k instead of 20k iterations (cosine compressed; selection ckpt model_0008999) - compute comparison"),
+    "FusedResCP": ("LDResCP", "LDResCP with the boundary head on fused res2 instead of depth res2 (BOUNDARY_SOURCE fused)"),
+    "LDResCP12k": ("LDResCP", "LDResCP with 12k instead of 20k iterations (selection ckpt model_0008999) - compute comparison"),
     "DEPTH": ("A", "depth-only input (single modality: the fusion stages are bypassed)"),
     "DepthB": ("DEPTH", "depth-only input + boundary head (weight 5)"),
     "RGB": ("A", "RGB-only input (single modality: the fusion stages are bypassed)"),
@@ -228,7 +230,7 @@ def main():
          "- Checkpoint per run (`*_SELECTED.txt`): the 3/4 checkpoint (`0014999` for 20k runs) vs `final`, higher TOD-val Overlap F wins, "
          "a tie goes to the earlier one.",
          "- Standard runs: 20k iterations, batch 2, base lr 1e-4 cosine, warmup 1,000, AMP, checkpoint every 2,500 "
-         "(set by `uois/scripts/daf_worker.sh`). Exceptions: LCycle (7.5k iterations), LDRes12k (12k, checkpoint every 3,000).",
+         "(set by `uois/scripts/daf_worker.sh`). Exceptions: LCycle (7.5k iterations), LDRes12k / LDResCP12k (12k, checkpoint every 3,000).",
          "- Eval protocol (all runs): score > 0.50, no plane rejection, no test-time augmentation.",
          "- Seeds s11 / s22 / s33 / s44 are training seeds. Seed-to-seed spread is large (A alone: OCID-dev merge "
          "21.6 / 25.0 / 29.5 / 26.8 at s11 / s22 / s33 / s44), so compare runs **with the same seed**. Single-seed variants are screens.", ""]

@@ -1,49 +1,56 @@
-# STATUS — snapshot 2026-12-09 16:55 (Taipei)
+# STATUS — snapshot 2026-12-10 11:30 (Taipei)
 
-Update this file whenever the state changes. Numbers: `RESULTS.md`. Queue files in `uois/queue/` are snapshots of the live ones.
+Update this file whenever the state changes. Numbers: `RESULTS.md` (75 runs). Queue files in `uois/queue/` are snapshots of the live ones.
+
+## Now
+
+- **Final model chosen: LDResCP** (R15 rule, applied 12/09 16:50). It does not change any more.
+- **R15 sealed panel: approved by the owner, waiting to start** (not started at this snapshot). It starts by itself once the last dev
+  evaluations are done (~13:00) and needs ~3.5-4 h. Nobody opens sealed scores before the runner writes SEALED_DONE or SEALED_PARTIAL.
+- All r15 / r16 trainings are finished. Dev evaluation of the last two (LDepthResCP_s11, LCP_s33) is running.
+- Nine exploratory r17 runs are on hold and continue after the panel.
 
 ## GPU card (PAIRLab V100 32 GB, "v100b"; available to ~12/21)
 
-Two training workers share the card, ~5 h 17 min per 20k run, then automatic dev evaluation (~1 h: TOD-val for both checkpoints,
-then OCID-dev + merge for the selected one). **r16 (12/08 21:50): schedule extended to Thu 12/10 ~12:00** (owner request,
-plan `notes/codex_r16_schedule_1208.md`, pre-registered in `DAF_LOG.md`).
+Two training workers share the card, ~5 h 19 min per 20k run (~3 h 10 for 12k), then automatic dev evaluation (~1 h).
+In the live queue files the waiting lines carry the prefix `#SEALHOLD ` until the panel ends; the snapshots here show them without it.
 
-| worker | running now | queued after it (in order; r16 additions in bold) |
-|---|---|---|
-| w1 (`queue/runs_v100b.txt`, `dafusion.train_net`) | LCP_s44 (start 12/09 14:02, ETA ~19:20) | **LDResCP_s22, LDepthResCP_s22, LDepthResCP_s11** |
-| w2 (`queue/runs_v100b_w2.txt`, `heads/w2_train.py`) | LDRes_s22 (start 12/09 16:16, ETA ~21:35) | **LDepthResCP_s33, LDRes12k_s33, LCP_s33** |
+| worker | waiting (in order, r17, exploratory, dev only) |
+|---|---|
+| w1 (`queue/runs_v100b.txt`) | LCP_s11, FusedResCP_s11, FusedResCP_s22, LDResCP12k_s11 |
+| w2 (`queue/runs_v100b_w2.txt`) | LDRes12k_s11, LDRes12k_s44, FusedResCP_s33, FusedResCP_s44, LDResCP12k_s33 |
 
-All r15 runs before these finished on time (12/09 16:45 check; LDepthResCP_s44 trained, its TOD-val selection eval running).
+Expected end ~Fri 12/11 13:30 + dev evaluation. Latest training start: **Fri 12/11 12:00** (`queue/train_cutoff.txt`).
+Drop order if late or disk < 10 GB: LDResCP12k_s33, LDResCP12k_s11, LDRes12k_s44, FusedResCP_s44 + _s22.
+Plan: `notes/codex_r17_schedule_1210.md`, pre-registered in `DAF_LOG.md`.
 
-Latest training start: **Thu 12/10 06:25** (`queue/train_cutoff.txt`, both `deadline_guard.sh` restarted 21:50). Expected last
-starts ~06:13 (w1) / ~06:15 (w2), training ends ~11:35, dev evals drain ~13:30. Drop policy if late: w2 omits LDRes12k_s33 first,
-w1 drops LDepthResCP_s11 first. The old V100 expired 12/08 00:00; its dev summaries are archived in `uois/results/old_card` and `r14_incoming`.
+## New dev results since 12/09 (OCID-dev OF / BF / merge, same-seed difference to the parent in brackets)
 
-## Final-model selection (R15)
+| run | OF | BF | merge | parent |
+|---|---|---|---|---|
+| LDResCP_s22 | 88.15 | 83.41 | 16.61 | LDRes (+1.13 / +1.06 / -3.33) |
+| LDRes_s22 | 87.02 | 82.35 | 19.94 | LD (+0.51 / +1.43 / -1.12) |
+| LDepthResCP_s22 | 88.10 | 83.96 | 16.95 | LDepthRes (+0.06 / +0.26 / -0.36) |
+| LDepthResCP_s33 | 88.87 | 84.52 | 16.13 | LDepthRes (+1.32 / +1.55 / -3.28) |
+| LDepthResCP_s44 | 89.81 | 86.11 | 12.76 | LDepthRes (+1.77 / +2.45 / -4.99) |
+| LCP_s44 | 86.61 | 81.22 | 18.74 | LOCAL (+2.01 / +2.89 / -6.13) |
+| LDRes12k_s33 | 87.70 | 83.15 | 15.16 | LDRes (+0.17 / -0.18 / -3.12) |
 
-- **APPLIED 12/09 16:50: winner = LDResCP** (record + full table in `uois/results/DAF_LOG.md`, same text on the card).
-  Mean OCID-dev merge s11+s33: LDResCP 14.29 < LRGB50 17.22 < LDRes 17.37 < LDCP 17.83 < LDepthRes 18.52 (all qualify); LD 21.18.
-  compile_results.py and an independent recomputation from the raw JSON agree.
-- r15 sealed seats (s44): LDResCP (SELECTED model_final), LDCP (model_final), LDRes (model_0014999), LDepthResCP (selection pending,
-  eval running); LD_s44 late reference (model_final, ckpts in card `/root/uois/backup_old/LD_s44`). Both sealed panels still CLOSED.
+These came after the R15 rule was applied, so they do not change the winner or its seats.
 
-## Wednesday 12/09 runbook (owner's agent)
+## R15 sealed panel (one shot)
 
-1. (DONE 12/09 16:50) **At the first check at/after 08:00 Taipei**: `bash tools/pull_results.sh <host>` + `python tools/compile_results.py`. Write into
-   `uois/results/DAF_LOG.md`: timestamp, every candidate's inputs and eligibility (copy the R15 table), winner, its selected
-   checkpoints, the s44 seats for that winner (`R15_RULE.md` table), and which s44 cells are done / pending / missing, from
-   score-free records only (worker logs, `SELECTED.txt`). A missing winner checkpoint at sealed time = seat unavailable, no substitute.
-2. **Sealed panel only after BOTH training streams and all dev evals have drained (now ~Thu 12/10 13:30).** Do not reuse `scripts/sealed_batch.sh` as is:
-   it hard-codes the 12/07 FORCE / HARD_END and the old seats, detects training only via `pgrep dafusion.train_net` (so it does
-   **not** see w2, which runs `heads/w2_train.py`), lets FORCE bypass the dev drain, and records whatever hashes it finds.
-   Needed: winner-specific seat list, a new R15 manifest / lock / output root, checks of both worker logs, and data / evaluator /
-   merge_metric hashes compared against the frozen pins (v100b digest) **before** inference. Keep the original frozen TOD-300 record.
-3. Reuse sealed cells already evaluated with the same checkpoint and digests. Evaluate **LD_s44 once as a late reference**, labelled
-   "late, outside the pre-registered panel"; its row in the original frozen-panel table stays UNAVAILABLE.
-4. Report OCID-sealed OF / BF / d2 merge with paired differences, then OSD and TOD-test-300, whatever the direction.
-   The s44 panel is one training seed.
+- Runner `uois/scripts/sealed_r15.sh`, fixed report `uois/scripts/sealed_r15_report.py`. The go, the tests and the review decisions are in
+  `DAF_LOG.md`, written before any R15 sealed inference.
+- Seats, all s44: LDResCP (winner), LDCP, LDRes (`model_0014999`), LDepthResCP, and LD as a late reference outside the pre-registered panel.
+  The others use `model_final`. Sets in order: OCID-sealed (1,642 images) -> OSD (111) -> TOD-test-300 (2,100). 15 cells.
+- All data, checkpoint, evaluator and metric digests are pinned; any mismatch stops the run before inference.
+- Afterwards: check that each merge folder is newer than its own predictions and that no two seats share a summary, then run the report.
+  Report everything whatever the direction: OCID-sealed first, with paired differences. The panel is **one training seed**.
+- Sealed results are not committed to this repo before the owner decides.
+- The earlier frozen panel (12/05, B / LOCAL / C ...) stays closed.
 
-## Other open TODOs
+## Open TODOs
 
 - Report + slides (presentation ~12/21-22): attempt history from `DAF_LOG.md`, dev tables from `RESULTS.md`, the one-seed sealed panel.
   Owner and file locations to be agreed by the team.

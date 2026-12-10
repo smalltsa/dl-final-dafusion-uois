@@ -59,7 +59,7 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
   loading a remapped `.pkl` leaves all 117 pixel-decoder tensors random; we save the init as `.pth` with module metadata
   (`dafusion_swinT_dualinit_v2meta.pth`). Details in `DAF_LOG.md` (12/02).
 - Standard runs: 20,000 iterations, batch 2, base lr 1e-4 cosine, warmup 1,000, AMP, checkpoint every 2,500 (passed on the command
-  line by `uois/scripts/daf_worker.sh`, which overrides the YAML's batch 1 / period 5,000). Exceptions: LCycle (7.5k), LDRes12k (12k).
+  line by `uois/scripts/daf_worker.sh`, which overrides the YAML's batch 1 / period 5,000). Exceptions: LCycle (7.5k), LDRes12k / LDResCP12k (12k).
   One run ≈ 5 h 20 min on a V100 32 GB with two trainings sharing the card.
 - Checkpoint: the 3/4 checkpoint (`model_0014999` for 20k runs) vs `model_final`, higher TOD-val Overlap F wins, a tie goes to the
   earlier one (`uois/heads/eval_worker.sh`, result in `<run>__SELECTED.txt`).
@@ -76,9 +76,15 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
 - **LOCAL fusion helps on real data, every seed**: replacing deformable cross-attention with a same-position 1x1 fusion
   (LOCAL−A, 4/4 seeds) gives OCID-dev OF +3.8..+4.3, BF +6.4..+7.7; merge −3.24..+0.04 pp (s11 is slightly higher).
 - **Boundary head on the depth branch (DHEAD−B), 4/4 seeds**: OF +2.1..+3.8, BF +2.6..+4.7, merge −8.25..−1.24 pp.
-- Combining them (LD = local fusion + depth-branch boundary head; LD itself merges 19.4-23.0) and anchoring the fusion on depth
-  (local_depth: LDRes, LDepthRes), plus copy-paste (LDCP, LDResCP), gives the best OCID-dev numbers so far: OCID-dev merge
-  13.2-19.4 for the LDepthRes / LDRes / LDCP / LDResCP runs vs A 21.6-29.5.
+- **Anchoring the fusion on depth (local_depth)**: 8/8 same-seed pairs better (LDepthRes−LOCAL, LDRes−LD): OF +0.30..+4.22,
+  BF +1.43..+6.28, merge −8.00..−0.59 pp.
+- **Copy-paste augmentation**: 13/13 same-seed pairs better so far (LCP−LOCAL, LDCP−LD, LDResCP−LDRes, LDepthResCP−LDepthRes):
+  OF +0.06..+2.84, BF +0.07..+3.57, merge −7.85..−0.36 pp. The size varies a lot with the seed (12/10; LCP_s11/s33 and LDepthResCP_s11 pending).
+- Combined: **LDResCP** (local_depth fusion + depth-branch boundary head + copy-paste, the R15 winner) has a 4-seed OCID-dev mean of
+  OF 89.19 / BF 85.03 / merge 14.60 vs A 80.76 / 71.57 / 25.74. OCID-dev chose these methods, so these numbers are optimistic;
+  the sealed panel is the unbiased check.
+- Is the boundary head needed on top? LDepthResCP (no head) − LDResCP, 3 seeds: merge +0.34 / +2.97 / −0.46, OF −0.89..−0.05. Not clear yet.
+- 12k instead of 20k iterations (LDRes12k−LDRes, s33 only): merge −3.12, OF +0.17, but missed 0.67 vs 0.18 and overseg 2.48 vs 1.80. One seed.
 - Depth-only input (DEPTH−A, s11 / s22): OCID-dev OF +4.46 / +4.09 but merge +1.81 / +2.19, and worse on TOD-val.
   Our interpretation (not tested): the depth branch transfers better from synthetic to real, but depth alone cannot separate
   touching objects.
@@ -96,7 +102,7 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
 4. Report every result in the direction it came out; no cherry-picking seeds. Paired comparisons use the same seed.
 5. **One writer for the card.** The queue files and running workers on the GPU card are managed by the repo owner's agent
    session. Teammates and their agents: propose changes (issue / PR / notes), do not edit live queue files on the card.
-6. Training cutoff: no run may start after **Thu 12/10 06:25** (Taipei; moved from Wed 12/09 16:45 by r16, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
+6. Training cutoff: no run may start after **Fri 12/11 12:00** (Taipei; moved by r16 and r17, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
    and by `deadline_guard.sh`.
 7. Never commit datasets, checkpoints, sealed results, SSH details or personal information.
 

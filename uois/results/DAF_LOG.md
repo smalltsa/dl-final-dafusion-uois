@@ -143,3 +143,55 @@
   - LD_s44 (late common reference, outside the pre-registered panel): ckpts in /root/uois/backup_old/LD_s44, SELECTED model_final.pth (old-card record)
 - Both sealed panels stay CLOSED (nothing opened). Next: new R15 sealed runner (winner seat list, fresh manifest/lock/output root, both
   worker logs checked, digests vs frozen pins before inference) once both training streams + dev evals drain (~Thu 12/10 13:30).
+
+## r17 (12/10 00:56 Taipei) - owner: keep v100b busy after Thu noon; EXPLORATORY, dev only, written before any r17 result exists
+- Planner: Codex r17 (xhigh), executed by Claude. Full plan + deviations: repo notes/codex_r17_schedule_1210.md.
+- Nine runs appended after the r16 tails. Every run differs from its same-seed parent in the listed switch(es) only (resolved configs of
+  LCP_s11, FusedResCP_s11/s33, LDRes12k_s11, LDResCP12k_s11 diffed against the parents' config.yaml on 12/10; FusedResCP model builds on CPU).
+  - w1 (runs_v100b.txt): LCP_s11 (parent LOCAL_s11) -> FusedResCP_s11 -> FusedResCP_s22 -> LDResCP12k_s11
+  - w2 (runs_v100b_w2.txt): LDRes12k_s11 (parent LDRes_s11) -> LDRes12k_s44 (LDRes_s44) -> FusedResCP_s33 -> FusedResCP_s44 -> LDResCP12k_s33
+  - NEW variant FusedResCP = LDResCP with BOUNDARY_SOURCE fused instead of depth_res2 (parent LDResCP; also read against LDepthResCP = no head).
+    Question: does it matter that the boundary head supervises the depth branch, on the winning recipe? 4 seeds.
+  - NEW variant LDResCP12k = LDResCP with 12k iterations, checkpoint period 3000, selection ckpt model_0008999 (parent LDResCP). Compute cost, 2 seeds.
+  - LCP_s11 completes copy-paste vs LOCAL on 4 seeds; LDRes12k_s11/s44 complete 3 compute pairs with r16's s33.
+- Report every pair's OCID-dev OF / BF / d2 merge whatever the direction. No r17 result changes R15, its winner, its seats or any checkpoint.
+- Latest training start moved from Thu 12/10 06:25 to **Fri 12/11 12:00** (train_cutoff.txt + both deadline guards). Side effect: r16 lines may now
+  also start or retry after 06:25. Expected end without a pause ~Fri 06:30 (w1) / ~07:30 (w2), dev evals drain ~08:30.
+- Deviation from Codex: no drain between training batches (trainings and dev evals overlap as in r11-r16); only the sealed panel needs an empty card.
+- R15 sealed panel: still CLOSED, not started. It runs in an exclusive window (both trainers idle + all dev evals done) after the owner's explicit go;
+  the new runner is not written yet. If the go comes mid-queue, not-started lines are held, the card drains, the panel runs, the queue resumes.
+- Drop order if late or disk < 10 GB free: LDResCP12k_s33, LDResCP12k_s11, LDRes12k_s44, then FusedResCP_s44 + FusedResCP_s22.
+
+## r15 sealed panel GO (12/10 ~09:20 Taipei; written BEFORE any R15 sealed inference)
+- Owner approved today: run the sealed panel at noon, once both running trainings and their dev evals are done.
+- Completed / missing cells before the start: 0 of 15 exist. No R15 seat is in the earlier frozen panel (its v100b part = B, LOCAL, C), so nothing is
+  reused. All 5 seats have their checkpoint, none is missing:
+  LDResCP_s44 model_final (winner), LDCP_s44 model_final, LDRes_s44 model_0014999, LDepthResCP_s44 model_final (TOD-val selection finished 12/09
+  evening: 0.97314 vs 0.96858 at 15k), LD_s44 model_final (late reference, outside the pre-registered panel; TOD-val 0.97482 vs 0.97320).
+- Runner: scripts/sealed_r15.sh (own root /root/uois/sealed_r15). Order OCID sealed -> OSD -> TOD-test-300, each cell once; a crash or a bad image
+  count is retried once, a valid cell never. Checkpoint / config / data / evaluator / metric / model-code digests are pinned in the script and
+  checked before any inference (check mode passed 09:00; dry run on 2 smoke models x 3 sets x 3 images: 6/6 valid, hold released).
+- Evaluator and merge_metric are the frozen panel's (md5 ed5fd00f..., f33baa5c...). The live dev evaluator differs from the one the sealed copy was
+  made from only by the 12/06 thread cap (+ line endings); the runner sets the same cap through environment variables.
+- Report fixed now: scripts/sealed_r15_report.py = OF / BF / P75 / d2 merge / missed / overseg per seat and set, plus the paired differences
+  LDResCP - {LDRes, LDCP, LDepthResCP, LD}, LDCP - LD, LDRes - LD, LDepthResCP - LD. OCID sealed is the headline. Everything is reported whatever
+  the direction. One training seed. No sealed number changes a model, checkpoint, threshold or the queue.
+- r17 lines not yet started are held with the prefix '#SEALHOLD ' and released by the runner when it ends or fails (give up: 16:30). Expected delay
+  ~6 h, so r17 ends ~Fri 13:30; latest training start stays Fri 12:00.
+- Note: while looking for the old runner today, a file search printed some FILE NAMES inside /root/uois/sealed (run + set names of the earlier frozen
+  panel). No file with scores was opened. From its manifest and log only the digest lines and rc / seconds lines were read. That panel stays closed.
+- 12/10 09:25 runner v2 before the start (Codex review 09:13: "go after fixes"; all code findings applied): inherited DAFUSION_* variables are cleared
+  and the protocol defaults set explicitly (flip TTA off, no modality ablation, default sizes); added pins for the 1,642 sealed OCID rgb + depth files,
+  the compiled deformable-attention operator, library versions and the R15 rule; a cell is valid only with matching run / ckpt / set / threshold,
+  image and GT-object counts and the exact merge key; the report prints validated cells only; DONE and PARTIAL are both final; 2 attempts per cell
+  in total; every child is time-limited; a guard process releases the held queue lines if the runner is killed.
+  Not applied: parking the dev eval worker (its to-do list is empty by the start condition, and no training can finish during the panel).
+- Tests of v2: check mode passes even when started with DAFUSION_EVAL_FLIP_TTA=1; dry run 4/4 cells valid, now on DEV images; kill -TERM and kill -9 both
+  release the held lines and leave no evaluator behind. (The v1 dry run at 09:00 used 3 images of each sealed set with two 30-iter smoke models;
+  no real model has seen a sealed image.)
+- 12/10 09:30 second Codex review of v2: "stop it", 5 points. Decision (Claude): v2 keeps waiting, because none of them can occur in one uninterrupted
+  run: (1) the old guard may release a successor's holds, (4) a restart resets the 6 h budget and the merge tries -> only when the runner is replaced or
+  restarted; (2) another seat's merge summary copied in by hand passes; (3) an unwritable log (full disk) defeats the try limit -> 44 GB free;
+  (5) two dry runs at once -> test mode only.
+  If the panel is interrupted: no score is opened; stop the runner, wait until its guard has exited, hold the lines again, fix (1)-(4), log it here, then
+  resume. After the panel and before the report: check that every merge folder is newer than its own predictions and that no two seats share a summary.
