@@ -28,10 +28,10 @@ NYCU 深度學習期末專題（組隊）。論文是 **DA-Fusion**（teamROBI�
   - **copy-paste**：16 組同 seed 比較全部變好（4 種模型 × 4 個 seed），merge 平均少 3.95 個百分點。
   - **以深度為主的融合**：沒開 copy-paste 時 8 組全部變好，開了之後 8 組有 7 組變好（例外是 s22 的 LDResCP 對 LDCP）。
 - 有了上面兩個改動後，再加深度分支的 boundary head 幫助不明顯（4 個 seed 有好有壞）。
-- 訓練縮短 40%（12k iterations），OCID-dev 幾乎沒變差（3 個 seed），TOD-val 略差。
+- 訓練縮短 40%（12k iterations，目前只在 LDRes 上試了 3 個 seed）：merge 都變低，但 Overlap F / Boundary F 有升有降，TOD-val 略差，所以不能說比較好。
 - boundary loss（B）和接觸縫加權（C）沒有穩定幫助，不同 seed 有好有壞。
 - 這些是 dev 的數字，方法也是看 dev 選的，所以會偏樂觀。公平的最後驗證是 **sealed 測試，12/10 下午已經跑完**（15 格全部有效），分數還沒放進這個 repo，由 repo 擁有者決定何時公開。
-- GPU 上還在跑最後一批探索實驗（r17），預計 12/11 中午左右跑完。
+- GPU 上還在跑最後兩批探索實驗（r17、r18），預計 12/12（六）早上跑完，之後就不再訓練。其中最重要的是 **ACP（原始架構 + copy-paste）**，用來確認 copy-paste 對原始架構是不是也有效。
 - 還沒做：報告、投影片（約 12/21–22 報告），分工待討論。
 
 ## 先看哪些檔案

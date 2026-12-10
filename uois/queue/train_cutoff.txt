@@ -1,1 +1,1 @@
-2026-12-11 12:00  # r17 12/10 (owner: keep the card busy after Thu 12/10 noon): latest training start (Taipei)
+2026-12-12 16:30  # r18 12/10 (Codex r18 + Claude, owner delegated the queue): latest training start (Taipei)

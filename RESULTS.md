@@ -48,6 +48,7 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDResCP | LDRes | LDRes + copy-paste (p 0.5, n 3) | s11, s22, s33, s44 |
 | LDepthResCP | LDepthRes | LDepthRes + copy-paste (p 0.5, n 3) | s11, s22, s33, s44 |
 | LDepthResRGB30 | LDepthRes | LDepthRes + RGB modality dropout 0.3 | s22 |
+| ACP | A | A + copy-paste (p 0.5, n 3), fusion unchanged (r18 control) | none yet |
 | LCP | LOCAL | LOCAL + copy-paste (p 0.5, n 3) | s11, s22, s33, s44 |
 | LCP80 | LOCAL | LOCAL + copy-paste (p 0.8, n 5) | s22 |
 | LRGB30 | LOCAL | LOCAL + RGB modality dropout 0.3 | s11, s22 |

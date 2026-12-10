@@ -203,3 +203,20 @@
 - Report = fixed script sealed_r15_report.py -> /root/uois/sealed_r15/REPORT.md (md5 0c646eef...), opened once, shown to the owner.
   It changes no model, checkpoint, threshold or queue line. The scores are not in this repo; the owner decides when they are added.
 - The earlier frozen panel (12/05) is still closed. Its condition for opening (R15 winner, checkpoints and cells recorded) is now met; owner's decision.
+
+## r18 (12/10 23:42 Taipei) - fill two holes in the comparison tables; EXPLORATORY, dev only, written before any r18 result exists
+- Planner: Codex r18 (xhigh), executed and checked by Claude (the owner delegated queue changes overnight). Plan + changes: repo notes/codex_r18_schedule_1211.md.
+  The sealed R15 scores were not given to the planner and play no role here.
+- Seven runs appended after the r17 tails:
+  - w1 (runs_v100b.txt): LDRes12k_s22 (parent LDRes_s22) -> ACP_s33 -> ACP_s44 -> LDResCP12k_s22 (parent LDResCP_s22)
+  - w2 (runs_v100b_w2.txt): ACP_s11 -> ACP_s22 -> LDResCP12k_s44 (parent LDResCP_s44)
+  - NEW variant ACP = A + copy-paste (p 0.5, n 3), deformable fusion unchanged, no boundary loss. Parent A, 4 seeds. Question: does copy-paste also help the original
+    architecture, or only our same-position fusion variants? LCP - ACP against LOCAL - A shows how much the fusion change adds with the augmentation on / off.
+  - LDRes12k_s22 completes the 12k vs 20k comparison without copy-paste (4 seeds). LDResCP12k_s22 / _s44 do the same for the winner's recipe.
+- Wording fixed before the results: "copy-paste helps the baseline too" only if OF and BF rise and merge falls on all 4 ACP - A pairs; otherwise the count is reported
+  and the 16/16 statement stays limited to the same-position fusion variants. All pairs are reported whatever the direction.
+- Smoke (12/10 23:41): ACP 40 iters, save, reload and inference on 3 OCID-dev images rc 0, loss finite, max 9.0 GB. Its resolved config differs from LCP only in DC_MODE
+  and from A_s11 only in COPY_PASTE (plus the smoke's short schedule; A_s11's config file predates four later switches, whose defaults are A's behaviour).
+- Latest training start moved from Fri 12/11 12:00 to **Sat 12/12 16:30** (train_cutoff.txt + both deadline guards). Expected training end ~Sat 03:30, dev evals ~06:00.
+  After that no more training for the report. Drop order if late or disk < 10 GB: LDResCP12k_s44, LDResCP12k_s22, then ACP_s44, ACP_s22.
+- No r18 result changes the final model, its checkpoint or anything in the sealed panel.

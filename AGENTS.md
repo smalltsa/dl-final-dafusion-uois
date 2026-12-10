@@ -22,7 +22,7 @@ without losing overall accuracy? Presentation ~12/21-22.
 | `uois/heads/` | our tools: `eval_daf.py` (dev evaluation), `merge_metric.py` (merge rate), `eval_daf_sealed.py`, `daf_patch_*.py` (how the code patches were applied), unit tests `test_*.py` | `/root/uois/heads` |
 | `uois/scripts/` | data download/extraction, worker, cutoff, sealed-batch runner, smoke tests | `/root/uois/scripts` |
 | `uois/queue/` | **snapshots** of the run lists `runs_v100b.txt` (worker w1) and `runs_v100b_w2.txt` (w2), dispatcher, deadline guard, cutoff file (the live files are on the card) | `/root/uois/queue` |
-| `uois/results/DAF_LOG.md` | **attempt log** (env, fixes, every plan round r9-r15, deviations) | `/root/uois/results` |
+| `uois/results/DAF_LOG.md` | **attempt log** (env, fixes, every plan round r9-r18, deviations) | `/root/uois/results` |
 | `uois/results/DECISION.md` | earlier selection rules (R4 -> R5), seed-11 screen, stage 1/2 decisions | same |
 | `uois/results/R15_RULE.md` | **frozen final-model rule** (sha256 bff240b6e8bf12d7..., locked copy `R15_RULE.locked.md`) | same |
 | `uois/results/daf_eval*/`, `r14_incoming/`, `old_card/` | archive of per-run **dev** evaluation summaries (json, `SELECTED.txt`, merge `summary.json`); `run_configs.json` = resolved config of 59 runs | `/root/uois/results/...` |
@@ -83,14 +83,15 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
   4 seeds each): OF +0.06..+2.84, BF +0.07..+4.08, merge −7.85..−0.36 pp (mean −3.95). The size varies a lot with the seed. Complete 12/10.
 - Combined: **LDResCP** (local_depth fusion + depth-branch boundary head + copy-paste, the R15 winner) has a 4-seed OCID-dev mean of
   OF 89.19 / BF 85.03 / merge 14.60 vs A 80.76 / 71.57 / 25.74. OCID-dev chose these methods, so these numbers are optimistic;
-  the sealed panel is the unbiased check.
+  the sealed panel checks five of these models on unseen data, but with one training seed (s44) and without A.
 - Is the boundary head needed on top? LDepthResCP (no head) − LDResCP, 4 seeds: merge −0.91 / +0.34 / +2.97 / −0.46 (mean +0.49),
   OF −0.89..+0.07. No clear effect; without s33 the two are about equal. FusedResCP (head on the fused features) is running to finish this question.
-- 12k instead of 20k iterations (LDRes12k−LDRes, s11 / s33 / s44): merge −3.41 / −3.12 / −0.34, OF +1.46 / +0.17 / −0.53, BF +1.03 / −0.19 / −1.42,
-  and worse on TOD-val (OF −0.35..−0.58). So 40 % less training costs little or nothing on OCID-dev; it is not a reliable gain.
+- 12k instead of 20k iterations (LDRes12k−LDRes, s11 / s33 / s44): merge −3.41 / −3.12 / −0.34, OF +1.46 / +0.17 / −0.53, BF +1.03 / −0.18 / −1.43,
+  and worse on TOD-val (OF −0.35..−0.58). So for LDRes, 40 % less training lowers merge but OF / BF move both ways (s44 loses 0.53 / 1.43). s22 is queued.
 - Depth-only input (DEPTH−A, s11 / s22): OCID-dev OF +4.46 / +4.09 but merge +1.81 / +2.19, and worse on TOD-val.
-  Our interpretation (not tested): the depth branch transfers better from synthetic to real, but depth alone cannot separate
-  touching objects.
+  Our interpretation (not tested): the depth branch transfers better from synthetic to real, but without RGB more touching objects are merged.
+- Open question, running in r18: does copy-paste also help the original architecture (ACP − A)? Until then the 16/16 above covers only the
+  same-position fusion variants.
 - Final model choice: R15 rule (section 6). Current standings are computed in `RESULTS.md`.
 
 ## 6. Rules every agent must follow
@@ -105,7 +106,7 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
 4. Report every result in the direction it came out; no cherry-picking seeds. Paired comparisons use the same seed.
 5. **One writer for the card.** The queue files and running workers on the GPU card are managed by the repo owner's agent
    session. Teammates and their agents: propose changes (issue / PR / notes), do not edit live queue files on the card.
-6. Training cutoff: no run may start after **Fri 12/11 12:00** (Taipei; moved by r16 and r17, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
+6. Training cutoff: no run may start after **Sat 12/12 16:30** (Taipei; moved by r16, r17 and r18, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
    and by `deadline_guard.sh`.
 7. Never commit datasets, checkpoints, sealed results, SSH details or personal information.
 

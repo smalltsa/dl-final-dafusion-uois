@@ -45,6 +45,7 @@ VARIANTS = {
     "LDResCP": ("LDRes", "LDRes + copy-paste (p 0.5, n 3)"),
     "LDepthResCP": ("LDepthRes", "LDepthRes + copy-paste (p 0.5, n 3)"),
     "LDepthResRGB30": ("LDepthRes", "LDepthRes + RGB modality dropout 0.3"),
+    "ACP": ("A", "A + copy-paste (p 0.5, n 3), fusion unchanged (r18 control)"),
     "LCP": ("LOCAL", "LOCAL + copy-paste (p 0.5, n 3)"),
     "LCP80": ("LOCAL", "LOCAL + copy-paste (p 0.8, n 5)"),
     "LRGB30": ("LOCAL", "LOCAL + RGB modality dropout 0.3"),
