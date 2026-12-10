@@ -77,14 +77,17 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
   (LOCAL−A, 4/4 seeds) gives OCID-dev OF +3.8..+4.3, BF +6.4..+7.7; merge −3.24..+0.04 pp (s11 is slightly higher).
 - **Boundary head on the depth branch (DHEAD−B), 4/4 seeds**: OF +2.1..+3.8, BF +2.6..+4.7, merge −8.25..−1.24 pp.
 - **Anchoring the fusion on depth (local_depth)**: 8/8 same-seed pairs better (LDepthRes−LOCAL, LDRes−LD): OF +0.30..+4.22,
-  BF +1.43..+6.28, merge −8.00..−0.59 pp.
-- **Copy-paste augmentation**: 13/13 same-seed pairs better so far (LCP−LOCAL, LDCP−LD, LDResCP−LDRes, LDepthResCP−LDepthRes):
-  OF +0.06..+2.84, BF +0.07..+3.57, merge −7.85..−0.36 pp. The size varies a lot with the seed (12/10; LCP_s11/s33 and LDepthResCP_s11 pending).
+  BF +1.43..+6.28, merge −8.00..−0.59 pp. With copy-paste on it is 7/8: LDepthResCP−LCP 4/4 (merge −5.98..−1.92), LDResCP−LDCP 3/4
+  (s22 goes the other way: OF −0.71, BF −1.07, merge +3.39).
+- **Copy-paste augmentation**: 16/16 same-seed pairs better on all three numbers (LCP−LOCAL, LDCP−LD, LDResCP−LDRes, LDepthResCP−LDepthRes,
+  4 seeds each): OF +0.06..+2.84, BF +0.07..+4.08, merge −7.85..−0.36 pp (mean −3.95). The size varies a lot with the seed. Complete 12/10.
 - Combined: **LDResCP** (local_depth fusion + depth-branch boundary head + copy-paste, the R15 winner) has a 4-seed OCID-dev mean of
   OF 89.19 / BF 85.03 / merge 14.60 vs A 80.76 / 71.57 / 25.74. OCID-dev chose these methods, so these numbers are optimistic;
   the sealed panel is the unbiased check.
-- Is the boundary head needed on top? LDepthResCP (no head) − LDResCP, 3 seeds: merge +0.34 / +2.97 / −0.46, OF −0.89..−0.05. Not clear yet.
-- 12k instead of 20k iterations (LDRes12k−LDRes, s33 only): merge −3.12, OF +0.17, but missed 0.67 vs 0.18 and overseg 2.48 vs 1.80. One seed.
+- Is the boundary head needed on top? LDepthResCP (no head) − LDResCP, 4 seeds: merge −0.91 / +0.34 / +2.97 / −0.46 (mean +0.49),
+  OF −0.89..+0.07. No clear effect; without s33 the two are about equal. FusedResCP (head on the fused features) is running to finish this question.
+- 12k instead of 20k iterations (LDRes12k−LDRes, s11 / s33 / s44): merge −3.41 / −3.12 / −0.34, OF +1.46 / +0.17 / −0.53, BF +1.03 / −0.19 / −1.42,
+  and worse on TOD-val (OF −0.35..−0.58). So 40 % less training costs little or nothing on OCID-dev; it is not a reliable gain.
 - Depth-only input (DEPTH−A, s11 / s22): OCID-dev OF +4.46 / +4.09 but merge +1.81 / +2.19, and worse on TOD-val.
   Our interpretation (not tested): the depth branch transfers better from synthetic to real, but depth alone cannot separate
   touching objects.

@@ -195,3 +195,11 @@
   (5) two dry runs at once -> test mode only.
   If the panel is interrupted: no score is opened; stop the runner, wait until its guard has exited, hold the lines again, fix (1)-(4), log it here, then
   resume. After the panel and before the report: check that every merge folder is newer than its own predictions and that no two seats share a summary.
+
+## r15 sealed panel DONE (12/10 15:29 Taipei; this entry contains no score)
+- SEALED_DONE: 15/15 cells valid, every cell on its first try (GO 12:41, after the last dev merge of LCP_s33 at 12:39). Queue released 15:29: 9 lines, r17 running again.
+- Integrity check before the report was opened (15:58): every merge summary is newer than its own predictions, no two cells share a result or a
+  summary, runner and report script unchanged since the GO (md5 8da93265..., 8f51f5ba...).
+- Report = fixed script sealed_r15_report.py -> /root/uois/sealed_r15/REPORT.md (md5 0c646eef...), opened once, shown to the owner.
+  It changes no model, checkpoint, threshold or queue line. The scores are not in this repo; the owner decides when they are added.
+- The earlier frozen panel (12/05) is still closed. Its condition for opening (R15 winner, checkpoints and cells recorded) is now met; owner's decision.

@@ -1,26 +1,24 @@
-# STATUS — snapshot 2026-12-10 11:30 (Taipei)
+# STATUS — snapshot 2026-12-10 23:45 (Taipei)
 
-Update this file whenever the state changes. Numbers: `RESULTS.md` (75 runs). Queue files in `uois/queue/` are snapshots of the live ones.
+Update this file whenever the state changes. Numbers: `RESULTS.md` (80 runs). Queue files in `uois/queue/` are snapshots of the live ones.
 
 ## Now
 
 - **Final model chosen: LDResCP** (R15 rule, applied 12/09 16:50). It does not change any more.
-- **R15 sealed panel: approved by the owner, waiting to start** (not started at this snapshot). It starts by itself once the last dev
-  evaluations are done (~13:00) and needs ~3.5-4 h. Nobody opens sealed scores before the runner writes SEALED_DONE or SEALED_PARTIAL.
-- All r15 / r16 trainings are finished. Dev evaluation of the last two (LDepthResCP_s11, LCP_s33) is running.
-- Nine exploratory r17 runs are on hold and continue after the panel.
+- **R15 sealed panel: DONE** 12/10 15:29, 15/15 cells valid on the first try, integrity check passed. The scores are with the owner and are
+  **not in this repo** until the owner decides.
+- The r17 exploratory runs (dev only) are running. Copy-paste now has all 16 same-seed pairs, the 12k comparison has 3 seeds.
 
 ## GPU card (PAIRLab V100 32 GB, "v100b"; available to ~12/21)
 
 Two training workers share the card, ~5 h 19 min per 20k run (~3 h 10 for 12k), then automatic dev evaluation (~1 h).
-In the live queue files the waiting lines carry the prefix `#SEALHOLD ` until the panel ends; the snapshots here show them without it.
 
-| worker | waiting (in order, r17, exploratory, dev only) |
-|---|---|
-| w1 (`queue/runs_v100b.txt`) | LCP_s11, FusedResCP_s11, FusedResCP_s22, LDResCP12k_s11 |
-| w2 (`queue/runs_v100b_w2.txt`) | LDRes12k_s11, LDRes12k_s44, FusedResCP_s33, FusedResCP_s44, LDResCP12k_s33 |
+| worker | running now | waiting (in order, r17, exploratory, dev only) |
+|---|---|---|
+| w1 (`queue/runs_v100b.txt`) | FusedResCP_s11 (~02:00) | FusedResCP_s22 (~07:20), LDResCP12k_s11 (~10:30) |
+| w2 (`queue/runs_v100b_w2.txt`) | FusedResCP_s33 (~03:05) | FusedResCP_s44 (~08:25), LDResCP12k_s33 (~11:40) |
 
-Expected end ~Fri 12/11 13:30 + dev evaluation. Latest training start: **Fri 12/11 12:00** (`queue/train_cutoff.txt`).
+Times = expected end of training, Fri 12/11; the last dev evaluation ends ~13:00. Latest training start: **Fri 12/11 12:00** (`queue/train_cutoff.txt`).
 Drop order if late or disk < 10 GB: LDResCP12k_s33, LDResCP12k_s11, LDRes12k_s44, FusedResCP_s44 + _s22.
 Plan: `notes/codex_r17_schedule_1210.md`, pre-registered in `DAF_LOG.md`.
 
@@ -34,19 +32,23 @@ Plan: `notes/codex_r17_schedule_1210.md`, pre-registered in `DAF_LOG.md`.
 | LDepthResCP_s33 | 88.87 | 84.52 | 16.13 | LDepthRes (+1.32 / +1.55 / -3.28) |
 | LDepthResCP_s44 | 89.81 | 86.11 | 12.76 | LDepthRes (+1.77 / +2.45 / -4.99) |
 | LCP_s44 | 86.61 | 81.22 | 18.74 | LOCAL (+2.01 / +2.89 / -6.13) |
-| LDRes12k_s33 | 87.70 | 83.15 | 15.16 | LDRes (+0.17 / -0.18 / -3.12) |
+| LDRes12k_s33 | 87.70 | 83.15 | 15.16 | LDRes (+0.17 / -0.19 / -3.12) |
+| LDRes12k_s11 | 89.63 | 85.22 | 13.05 | LDRes (+1.46 / +1.03 / -3.41) |
+| LDRes12k_s44 | 86.52 | 81.50 | 19.50 | LDRes (-0.53 / -1.42 / -0.34) |
+| LDepthResCP_s11 (`model_0014999`) | 89.03 | 84.39 | 14.51 | LDepthRes (+1.17 / +0.65 / -3.12) |
+| LCP_s11 | 86.35 | 81.34 | 19.12 | LOCAL (+0.43 / +1.55 / -2.53) |
+| LCP_s33 | 85.66 | 80.77 | 20.55 | LOCAL (+2.33 / +4.08 / -6.86) |
 
 These came after the R15 rule was applied, so they do not change the winner or its seats.
 
-## R15 sealed panel (one shot)
+## R15 sealed panel (one shot, finished 12/10 15:29)
 
-- Runner `uois/scripts/sealed_r15.sh`, fixed report `uois/scripts/sealed_r15_report.py`. The go, the tests and the review decisions are in
-  `DAF_LOG.md`, written before any R15 sealed inference.
+- Runner `uois/scripts/sealed_r15.sh`, fixed report `uois/scripts/sealed_r15_report.py`. The go, the tests, the review decisions and the
+  integrity check are in `DAF_LOG.md` (the go was written before any R15 sealed inference).
 - Seats, all s44: LDResCP (winner), LDCP, LDRes (`model_0014999`), LDepthResCP, and LD as a late reference outside the pre-registered panel.
   The others use `model_final`. Sets in order: OCID-sealed (1,642 images) -> OSD (111) -> TOD-test-300 (2,100). 15 cells.
-- All data, checkpoint, evaluator and metric digests are pinned; any mismatch stops the run before inference.
-- Afterwards: check that each merge folder is newer than its own predictions and that no two seats share a summary, then run the report.
-  Report everything whatever the direction: OCID-sealed first, with paired differences. The panel is **one training seed**.
+- Report everything whatever the direction: OCID-sealed first, with paired differences. The panel is **one training seed** and has no baseline A.
+- No sealed number changes a model, a checkpoint, a threshold or a queue line.
 - Sealed results are not committed to this repo before the owner decides.
 - The earlier frozen panel (12/05, B / LOCAL / C ...) stays closed.
 
