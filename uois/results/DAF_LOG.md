@@ -279,3 +279,37 @@
   Limit fixed now: A / LDResCP come from our card and ACP / LDRes from a teammate's card (same GPU model and software), and there are two seeds.
 - Missing or late runs (first units due Tue 12/15 18:00, second units Thu 12/17 12:00) are reported as missing. No r20 result changes the final model or the sealed panel.
 - The paper's own training set (UOAIS-Sim, 39 GB, authors' Google Drive) is being fetched to /opt/uoisl/uoais_sim; Drive quota exceeded at 17:30, retry every 30 min. No run planned yet.
+
+## Sealed baseline A_s44 - GO (12/11 ~20:10 Taipei; written BEFORE the inference)
+- Owner approved tonight: evaluate the baseline once on OCID sealed (1,642 images) and OSD (111). TOD-test-300 is not run for it.
+- Why: the R15 panel (12/10) had no baseline, so it cannot say whether the final model beats the baseline on held-out photos.
+- Added AFTER the owner and the assistant had read the scores of the R15 panel, so it is a late reference, not part of the pre-registered panel. A is not a candidate: no model,
+  checkpoint, threshold or queue line depends on the result, and it is reported whatever the direction.
+- Seat: A_s44 model_final (TOD-val 0.96800 vs 0.96448 at 15k), md5 eaa06b96... / config c658979b.... One training seed, the same seed as the panel.
+- Runner scripts/sealed_base.sh: same evaluator, merge metric, data and environment as the panel; `sealed_r15.sh check` must pass first (it did at 20:05). It shares the card with two
+  trainings (the panel had the card alone); this can change speed only.
+- Report, fixed now: OF / BF / P75 / merge / missed / overseg of A_s44 next to LDResCP_s44 and the paired difference, OCID sealed first, then OSD. OSD is also shown with the depth filter
+  used for UCN / MSMFormer (post-hoc since 12/11, for both models).
+- An A seat may have been part of the frozen panel of 12/05 on the old card (SEALED_PARTIAL); those scores were never opened and that card has expired.
+- DONE 12/11 20:32: both cells valid on the first try (1,642 and 111 images, digests checked). The scores are with the owner and are not in this log.
+
+## r21 (12/11 ~22:10 Taipei) - more runs on the teammates' cards for the weekend. EXPLORATORY, dev only, written before any of these runs started
+- Owner's request: keep the four teammate cards busy Sat / Sun, scores ready for a discussion on Mon 12/14 08:00. Plan by Codex (planner) + Claude. Config switches only, no new code (commit 056dec5ce).
+- Units 1, 2, 4, 5 stay as in r20. Changed / new:
+  - unit 3 = ACP60k_s33 + LDRes60k_s33, unit 6 = ACP60k_s44 + LDRes60k_s44 (LDRes added): the 2 x 2 (architecture x copy-paste) at 60k now has four seeds
+  - 20k runs, standard schedule: unit 7 RGB_s33 + DEPTH_s33, unit 8 RGB_s22 + NODS_s22, unit 10 RGB_s44 + DEPTH_s44, unit 11 NODS_s33 + NODS_s44
+  - last, only if time is left: unit 9 A_s55 + LDResCP_s55, unit 12 A_s66 + LDResCP_s66
+  - cards: 1 -> 3 | 2 -> 6 | 4 -> 7 -> 8 -> 9 | 5 -> 10 -> 11 -> 12
+- Change to r20: scoring moves to the teammate cards (our card cannot score this many runs by Monday). Same eval_daf.py, merge_metric.py, TOD-val scenes and OCID-dev labels, same checkpoint rule
+  (3/4 vs final, higher TOD-val OF, tie -> earlier). The package holds the 748 OCID-dev images only; OCID-sealed, OSD and TOD-test stay closed to the teammates.
+  Our card re-scores at least one returned checkpoint per teammate card; if it differs, that card's scores are recomputed here.
+- Reading rules (OCID-dev, same-seed differences; "consistent" = the same strict sign on all four seeds, otherwise write 3/4 etc.; zero, reversed and missing cells are listed):
+  - 2 x 2 at 60k (replaces the two-seed version in r20): copy-paste = ACP - A and LDResCP - LDRes, architecture = LDRes - A and LDResCP - ACP; OF, BF, merge per seed. "Both help OF in both settings" only
+    if all four differences are 4/4. "Copy-paste lowers merge more with the new architecture" only if (LDResCP - LDRes) - (ACP - A) < 0 for merge on 4/4.
+  - 60k vs 20k: A60k - A, and whether (LDResCP - A) in OF is smaller at 60k than at 20k, per seed. The remaining gap at 60k is always reported.
+  - single modality (the paper's motivation): overseg RGB - DEPTH > 0 and merge DEPTH - RGB > 0. Known before this plan: s11 gives +1.11 and -2.06, so the second cannot be 4/4.
+    Each one is also compared with A. Single-modality runs bypass the fusion stages, so the difference to A is input + path together.
+  - NODS - A, OF first: what the self-attention (DS) adds when DC is kept. s11 is -1.39.
+  - s55 / s66: LDResCP - A for OF and merge, listed separately from the four original pairs.
+- Cards: the 20k parents A_s22 / s33 / s44 and DEPTH_s22 come from other cards; at 60k, s11 / s22 mix our card (A, LDResCP) with a teammate card (ACP, LDRes). Stated with every number.
+- None of this changes the final model (LDResCP, 20k) or any sealed result.

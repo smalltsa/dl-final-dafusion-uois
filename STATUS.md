@@ -10,18 +10,17 @@ Update this file whenever the state changes. Numbers: `RESULTS.md` (88 runs). Qu
 - **Presentation: Mon 12/21**, 15 min + 5 min Q&A.
 - r17 is finished. r18 is running (ACP seeds 22 / 33 / 44, LDResCP12k seeds 22 / 44), then the 60k runs (r19). All exploratory, dev only.
 
-## r20: teammates' cards (starts Sat 12/12)
+## r20 / r21: teammates' cards (Sat 12/12 to Mon 12/14)
 
-Four teammates train 60k runs on their own V100 32 GB with a fixed package handed out by the owner; evaluation stays on our card. Rule fixed before any result: `DAF_LOG.md` r20.
+Four teammates run a fixed package on their own V100 32 GB and score their runs with the same evaluator on TOD-val / OCID-dev. Rules fixed before any result: `DAF_LOG.md` r20, r21.
+Goal: scores by Mon 12/14 08:00. Each unit is reported on its own branch `r20-unitN` (`uois/results/r20_teammates/unitN/`), then a PR.
 
-| unit | runs | due |
-|---|---|---|
-| 1 | A60k_s33, LDResCP60k_s33 | Tue 12/15 18:00 |
-| 2 | A60k_s44, LDResCP60k_s44 | Tue 12/15 18:00 |
-| 4 | ACP60k_s11, LDRes60k_s11 | Tue 12/15 18:00 |
-| 5 | ACP60k_s22, LDRes60k_s22 | Tue 12/15 18:00 |
-| 3 (after 1, same card) | ACP60k_s33 | Thu 12/17 12:00 |
-| 6 (after 2, same card) | ACP60k_s44 | Thu 12/17 12:00 |
+| card | units in order |
+|---|---|
+| 1 | 1: A60k_s33, LDResCP60k_s33 -> 3: ACP60k_s33, LDRes60k_s33 |
+| 2 | 2: A60k_s44, LDResCP60k_s44 -> 6: ACP60k_s44, LDRes60k_s44 |
+| 3 | 4: ACP60k_s11, LDRes60k_s11 -> 7: RGB_s33, DEPTH_s33 -> 8: RGB_s22, NODS_s22 -> (9: A_s55, LDResCP_s55) |
+| 4 | 5: ACP60k_s22, LDRes60k_s22 -> 10: RGB_s44, DEPTH_s44 -> 11: NODS_s33, NODS_s44 -> (12: A_s66, LDResCP_s66) |
 
 ## r19-pp: the authors' OCID post-processing on our checkpoints (done 12/11 19:13)
 
