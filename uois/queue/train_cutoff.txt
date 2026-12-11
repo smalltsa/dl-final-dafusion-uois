@@ -1,1 +1,1 @@
-2026-12-12 16:30  # r18 12/10 (Codex r18 + Claude, owner delegated the queue): latest training start (Taipei)
+2026-12-13 06:00  # r19 12/11 (owner approved the 60k runs): latest training start (Taipei)

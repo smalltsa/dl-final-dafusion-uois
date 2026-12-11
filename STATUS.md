@@ -1,4 +1,4 @@
-# STATUS — snapshot 2026-12-10 23:45 (Taipei)
+# STATUS — snapshot 2026-12-11 16:30 (Taipei)
 
 Update this file whenever the state changes. Numbers: `RESULTS.md` (80 runs). Queue files in `uois/queue/` are snapshots of the live ones.
 
@@ -8,6 +8,13 @@ Update this file whenever the state changes. Numbers: `RESULTS.md` (80 runs). Qu
 - **R15 sealed panel: DONE** 12/10 15:29, 15/15 cells valid on the first try, integrity check passed. The scores are with the owner and are
   **not in this repo** until the owner decides.
 - The r17 exploratory runs (dev only) are running; seven r18 runs follow (below). Copy-paste now has all 16 same-seed pairs, the 12k comparison has 3 seeds.
+
+## r19: 60k-iteration control (queued 12/11, starts after r18)
+
+Does LDResCP's lead over A survive 3x training? w1: A60k_s11 -> LDResCP60k_s22, w2: LDResCP60k_s11 -> A60k_s22, ~16 h each, expected end ~Sun 12/13 13:00 + evals.
+Latest training start is now **Sun 12/13 06:00** (this replaces the Sat 16:30 below). The reading rule was fixed before any result: `DAF_LOG.md` r19.
+A classmate may train the same pair at s33 / s44 on their own V100 (package handed out by the owner); evaluation stays on this card.
+Plan and the comparison with UCN / MSMFormer on the same dev images: `notes/codex_r19_long_training_1211.md`.
 
 ## GPU card (PAIRLab V100 32 GB, "v100b"; available to ~12/21)
 

@@ -106,7 +106,7 @@ Not in the repo (too big or machine-specific): datasets (`/root/uois/data`, ~42 
 4. Report every result in the direction it came out; no cherry-picking seeds. Paired comparisons use the same seed.
 5. **One writer for the card.** The queue files and running workers on the GPU card are managed by the repo owner's agent
    session. Teammates and their agents: propose changes (issue / PR / notes), do not edit live queue files on the card.
-6. Training cutoff: no run may start after **Sat 12/12 16:30** (Taipei; moved by r16, r17 and r18, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
+6. Training cutoff: no run may start after **Sun 12/13 06:00** (Taipei; moved by r16-r19, see DAF_LOG) — enforced by `queue/train_cutoff.txt` in `train_net.py`
    and by `deadline_guard.sh`.
 7. Never commit datasets, checkpoints, sealed results, SSH details or personal information.
 

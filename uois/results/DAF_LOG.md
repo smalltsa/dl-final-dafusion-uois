@@ -220,3 +220,25 @@
 - Latest training start moved from Fri 12/11 12:00 to **Sat 12/12 16:30** (train_cutoff.txt + both deadline guards). Expected training end ~Sat 03:30, dev evals ~06:00.
   After that no more training for the report. Drop order if late or disk < 10 GB: LDResCP12k_s44, LDResCP12k_s22, then ACP_s44, ACP_s22.
 - No r18 result changes the final model, its checkpoint or anything in the sealed panel.
+
+## r19 (12/11 Taipei) - long-training control: is baseline A only under-trained? EXPLORATORY, dev only, written before any 60k result exists
+- Owner approved 4 runs on 12/11 (this supersedes r18's "no more training after Sat 12/12"). Planner: Codex r19 (xhigh), checked and executed by Claude.
+  Plan + changes: repo notes/codex_r19_long_training_1211.md. No sealed score was given to the planner.
+- Question: the standard schedule is 40k image-iterations (0.56 epoch of TOD). Does LDResCP's lead over A survive 3x training (60k iterations, 120k images, 1.67 epochs)?
+  - w1: A60k_s11 -> LDResCP60k_s22 | w2: LDResCP60k_s11 -> A60k_s22. Same recipes as the 20k parents; only MAX_ITER 60000 (cosine stretched, warmup 1,000
+    unchanged) and CHECKPOINT_PERIOD 15000 (storage only). Checkpoint choice as always: model_0044999 vs model_final, higher TOD-val OF, tie -> earlier.
+- Reading rule, fixed now. Per seed, unrounded OCID-dev numbers: G = LDResCP - A at equal budget (G20 from the existing runs: OF +6.80 s11, +6.94 s22), G60 - G20,
+  60k - 20k for each recipe, and A60 - LDResCP20. OF, BF and merge are always shown for both seeds. The sentence follows OF:
+  - G60 >= G20 on both seeds: "LDResCP's OCID-dev OF lead held or widened on both seeds at 60k."
+  - 0 < G60 < G20 on both: "The OF gap narrowed on both seeds, and LDResCP remained ahead at 60k."
+  - G60 <= 0 on both: "At 60k, A matched or exceeded LDResCP's OCID-dev OF on both seeds."
+  - A60 < A20 on both (independent of the gap): "A's OCID-dev OF fell on both seeds under the longer schedule."
+  - Seeds disagree or a pair is incomplete: state each seed separately.
+  Not allowed: "converged", "equivalent", or a general claim about longer training. Two seeds, on the set that chose the method.
+- Possible extra pairs from a classmate's V100 (s33, then s44, then ACP60k_s33), both members of a pair on ONE card, trained there and evaluated here with the same
+  evaluator. They are listed by seed and machine, next to this pair of seeds, whatever the direction. If they never arrive: "s33 / s44 replication missing."
+- Storage: runs/daf/<run> of these four are symlinks to /opt/uoisl/runs60k/<run> (/root has 21 GB free); queue/keep60k.sh copies config, log and model-only
+  checkpoints to /root/uois/runs/daf60k_keep/<run>/.
+- Latest training start moved from Sat 12/12 16:30 to **Sun 12/13 06:00** (cutoff file + both guards). Expected: starts ~Sat 02:15 / 04:25, second runs ~Sat 18:15 / 20:25,
+  last training ends ~Sun 13:00, dev evals ~Sun 15:00.
+- No r19 result changes the final model (R15: LDResCP, 20k), its checkpoint or the sealed panel.
