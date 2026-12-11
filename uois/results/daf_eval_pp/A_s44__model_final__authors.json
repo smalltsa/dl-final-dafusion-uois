@@ -1,0 +1,36 @@
+{
+ "Boundary F-measure": 0.735753265704146,
+ "Boundary Precision": 0.7709107553774381,
+ "Boundary Recall": 0.7186360463541399,
+ "Objects F-measure": 0.8116557573804724,
+ "Objects Precision": 0.8324587140494504,
+ "Objects Recall": 0.8033154423617893,
+ "obj_detected": 6.461111111111111,
+ "obj_detected_075": 5.069444444444445,
+ "obj_detected_075_percentage": 0.692788730954527,
+ "obj_gt": 7.718055555555556,
+ "tag": "A_s44__model_final",
+ "recipe": "authors",
+ "postproc": {
+  "score_thresh": 0.8,
+  "mask_thresh": 0.55,
+  "min_mask_px": 300,
+  "dedup": "nms",
+  "cleanup": "none",
+  "size_gate": "cm2",
+  "fg_filter": "depth",
+  "depth_valid_thresh": 0.84,
+  "assign": "score_sort",
+  "size_cm2": [
+   2.0,
+   1000.0
+  ],
+  "plane_reject": true,
+  "plane_max_frac": 0.9,
+  "trim_to_valid": true
+ },
+ "n_images": 748,
+ "n_images_with_objects": 720,
+ "empty_views_with_prediction": 0,
+ "sec": 982.1526691913605
+}

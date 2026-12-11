@@ -1,33 +1,51 @@
-# STATUS — snapshot 2026-12-11 16:30 (Taipei)
+# STATUS — snapshot 2026-12-11 20:00 (Taipei)
 
-Update this file whenever the state changes. Numbers: `RESULTS.md` (80 runs). Queue files in `uois/queue/` are snapshots of the live ones.
+Update this file whenever the state changes. Numbers: `RESULTS.md` (88 runs). Queue files in `uois/queue/` are snapshots of the live ones.
 
 ## Now
 
 - **Final model chosen: LDResCP** (R15 rule, applied 12/09 16:50). It does not change any more.
 - **R15 sealed panel: DONE** 12/10 15:29, 15/15 cells valid on the first try, integrity check passed. The scores are with the owner and are
   **not in this repo** until the owner decides.
-- The r17 exploratory runs (dev only) are running; seven r18 runs follow (below). Copy-paste now has all 16 same-seed pairs, the 12k comparison has 3 seeds.
+- **Presentation: Mon 12/21**, 15 min + 5 min Q&A.
+- r17 is finished. r18 is running (ACP seeds 22 / 33 / 44, LDResCP12k seeds 22 / 44), then the 60k runs (r19). All exploratory, dev only.
+
+## r20: teammates' cards (starts Sat 12/12)
+
+Four teammates train 60k runs on their own V100 32 GB with a fixed package handed out by the owner; evaluation stays on our card. Rule fixed before any result: `DAF_LOG.md` r20.
+
+| unit | runs | due |
+|---|---|---|
+| 1 | A60k_s33, LDResCP60k_s33 | Tue 12/15 18:00 |
+| 2 | A60k_s44, LDResCP60k_s44 | Tue 12/15 18:00 |
+| 4 | ACP60k_s11, LDRes60k_s11 | Tue 12/15 18:00 |
+| 5 | ACP60k_s22, LDRes60k_s22 | Tue 12/15 18:00 |
+| 3 (after 1, same card) | ACP60k_s33 | Thu 12/17 12:00 |
+| 6 (after 2, same card) | ACP60k_s44 | Thu 12/17 12:00 |
+
+## r19-pp: the authors' OCID post-processing on our checkpoints (done 12/11 19:13)
+
+OCID-dev, 4-seed means, OF / BF / merge. Our protocol: A 80.77 / 71.58 / 25.74, LDResCP 89.19 / 85.03 / 14.61. Authors' recipe: A 81.73 / 74.01 / 24.13,
+LDResCP 89.47 / 86.64 / 14.56. LDResCP leads on every seed under both. Exploratory: the authors tuned that recipe for OCID, so the main tables keep our protocol.
 
 ## r19: 60k-iteration control (queued 12/11, starts after r18)
 
-Does LDResCP's lead over A survive 3x training? w1: A60k_s11 -> LDResCP60k_s22, w2: LDResCP60k_s11 -> A60k_s22, ~16 h each, expected end ~Sun 12/13 13:00 + evals.
+Does LDResCP's lead over A survive 3x training? w1: A60k_s11 -> LDResCP60k_s22, w2: LDResCP60k_s11 -> A60k_s22, ~16 h each, expected end ~Sun 12/13 evening + evals.
 Latest training start is now **Sun 12/13 06:00** (this replaces the Sat 16:30 below). The reading rule was fixed before any result: `DAF_LOG.md` r19.
-A classmate may train the same pair at s33 / s44 on their own V100 (package handed out by the owner); evaluation stays on this card.
+Seeds 33 / 44 come from teammates (r20 above).
 Plan and the comparison with UCN / MSMFormer on the same dev images: `notes/codex_r19_long_training_1211.md`.
 
 ## GPU card (PAIRLab V100 32 GB, "v100b"; available to ~12/21)
 
 Two training workers share the card, ~5 h 19 min per 20k run (~3 h 10 for 12k), then automatic dev evaluation (~1 h).
 
-| worker | running now | waiting, r17 | waiting, r18 |
-|---|---|---|---|
-| w1 (`queue/runs_v100b.txt`) | FusedResCP_s11 (~02:00) | FusedResCP_s22 (~07:20), LDResCP12k_s11 (~10:30) | LDRes12k_s22 (~13:40), ACP_s33 (~19:00), ACP_s44 (~Sat 00:20), LDResCP12k_s22 (~03:30) |
-| w2 (`queue/runs_v100b_w2.txt`) | FusedResCP_s33 (~03:05) | FusedResCP_s44 (~08:25), LDResCP12k_s33 (~11:40) | ACP_s11 (~17:00), ACP_s22 (~22:20), LDResCP12k_s44 (~Sat 01:30) |
+| worker | running now | waiting |
+|---|---|---|
+| w1 (`queue/runs_v100b.txt`) | ACP_s33 (~20:30) | ACP_s44, LDResCP12k_s22, then A60k_s11, LDResCP60k_s22 |
+| w2 (`queue/runs_v100b_w2.txt`) | ACP_s22 (~midnight) | LDResCP12k_s44, then LDResCP60k_s11, A60k_s22 |
 
-Times = expected end of training, Fri 12/11 unless marked; the last dev evaluation ends ~Sat 06:00. All of these are exploratory, dev only.
-**ACP = baseline A + copy-paste** (new in r18): does copy-paste also help the original architecture? 4 seeds.
-Latest training start: **Sat 12/12 16:30** (`queue/train_cutoff.txt`); after that no more training for the report.
+**ACP = baseline A + copy-paste** (new in r18): does copy-paste also help the original architecture? 4 seeds. s11 so far: -1.02 OF / -1.23 BF / +1.66 merge vs A (one seed, wait for the rest).
+Latest training start on this card: **Sun 12/13 06:00** (`queue/train_cutoff.txt`).
 Drop order if late or disk < 10 GB: LDResCP12k_s44, LDResCP12k_s22, then ACP_s44, ACP_s22.
 Plans: `notes/codex_r17_schedule_1210.md`, `notes/codex_r18_schedule_1211.md`, both pre-registered in `DAF_LOG.md`.
 
@@ -47,6 +65,14 @@ Plans: `notes/codex_r17_schedule_1210.md`, `notes/codex_r18_schedule_1211.md`, b
 | LDepthResCP_s11 (`model_0014999`) | 89.03 | 84.39 | 14.51 | LDepthRes (+1.17 / +0.65 / -3.12) |
 | LCP_s11 | 86.35 | 81.34 | 19.12 | LOCAL (+0.43 / +1.55 / -2.53) |
 | LCP_s33 | 85.66 | 80.77 | 20.55 | LOCAL (+2.33 / +4.08 / -6.86) |
+| LDRes12k_s22 | 87.82 | 82.73 | 16.57 | LDRes (+0.79 / +0.39 / -3.37) |
+| FusedResCP_s11 | 88.07 | 83.22 | 16.80 | LDResCP (-0.89 / -1.62 / +1.37) |
+| FusedResCP_s22 | 87.86 | 83.08 | 17.06 | LDResCP (-0.30 / -0.33 / +0.46) |
+| FusedResCP_s33 | 89.32 | 85.34 | 13.39 | LDResCP (-0.44 / -0.60 / +0.23) |
+| FusedResCP_s44 | 90.34 | 86.33 | 12.93 | LDResCP (+0.43 / +0.41 / -0.29) |
+| LDResCP12k_s11 | 88.47 | 83.76 | 14.30 | LDResCP (-0.49 / -1.08 / -1.12) |
+| LDResCP12k_s33 | 89.79 | 84.68 | 9.86 | LDResCP (+0.04 / -1.26 / -3.29) |
+| ACP_s11 (`model_0014999`) | 81.14 | 71.66 | 23.27 | A (-1.02 / -1.23 / +1.66) |
 
 These came after the R15 rule was applied, so they do not change the winner or its seats.
 
@@ -63,5 +89,5 @@ These came after the R15 rule was applied, so they do not change the winner or i
 
 ## Open TODOs
 
-- Report + slides (presentation ~12/21-22): attempt history from `DAF_LOG.md`, dev tables from `RESULTS.md`, the one-seed sealed panel.
+- Report + slides (presentation Mon 12/21): attempt history from `DAF_LOG.md`, dev tables from `RESULTS.md`, the one-seed sealed panel.
   Owner and file locations to be agreed by the team.

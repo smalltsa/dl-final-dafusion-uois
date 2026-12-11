@@ -1,0 +1,74 @@
+{
+ "A_s33__model_final|stage0|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1403,
+  "merged_pair_rate": 0.2757468553459119,
+  "merge_events": 802,
+  "unique_merged_pairs_dedup": 240,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.019974806550296924,
+  "missed_rate": 0.04084937916141803
+ },
+ "A_s33__model_final|stage1|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1403,
+  "merged_pair_rate": 0.2757468553459119,
+  "merge_events": 802,
+  "unique_merged_pairs_dedup": 240,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.019974806550296924,
+  "missed_rate": 0.04084937916141803
+ },
+ "A_s33__model_final|stage0|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1435,
+  "merged_pair_rate": 0.2732812797562369,
+  "merge_events": 803,
+  "unique_merged_pairs_dedup": 245,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.019974806550296924,
+  "missed_rate": 0.04084937916141803
+ },
+ "A_s33__model_final|stage1|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1435,
+  "merged_pair_rate": 0.2732812797562369,
+  "merge_events": 803,
+  "unique_merged_pairs_dedup": 245,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.019974806550296924,
+  "missed_rate": 0.04084937916141803
+ },
+ "A_s33__model_final|stage0|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1484,
+  "merged_pair_rate": 0.2581767571329158,
+  "merge_events": 811,
+  "unique_merged_pairs_dedup": 254,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.019974806550296924,
+  "missed_rate": 0.04084937916141803
+ },
+ "A_s33__model_final|stage1|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1484,
+  "merged_pair_rate": 0.2581767571329158,
+  "merge_events": 811,
+  "unique_merged_pairs_dedup": 254,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.019974806550296924,
+  "missed_rate": 0.04084937916141803
+ }
+}

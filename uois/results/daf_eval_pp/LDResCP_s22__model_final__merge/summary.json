@@ -1,0 +1,74 @@
+{
+ "LDResCP_s22__model_final|stage0|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 872,
+  "merged_pair_rate": 0.17138364779874213,
+  "merge_events": 580,
+  "unique_merged_pairs_dedup": 148,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.014936116609681483,
+  "missed_rate": 0.011696958790714414
+ },
+ "LDResCP_s22__model_final|stage1|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 872,
+  "merged_pair_rate": 0.17138364779874213,
+  "merge_events": 580,
+  "unique_merged_pairs_dedup": 148,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.014936116609681483,
+  "missed_rate": 0.011696958790714414
+ },
+ "LDResCP_s22__model_final|stage0|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 885,
+  "merged_pair_rate": 0.16853932584269662,
+  "merge_events": 583,
+  "unique_merged_pairs_dedup": 150,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.014936116609681483,
+  "missed_rate": 0.011696958790714414
+ },
+ "LDResCP_s22__model_final|stage1|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 885,
+  "merged_pair_rate": 0.16853932584269662,
+  "merge_events": 583,
+  "unique_merged_pairs_dedup": 150,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.014936116609681483,
+  "missed_rate": 0.011696958790714414
+ },
+ "LDResCP_s22__model_final|stage0|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 920,
+  "merged_pair_rate": 0.16005567153792624,
+  "merge_events": 591,
+  "unique_merged_pairs_dedup": 156,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.014936116609681483,
+  "missed_rate": 0.011696958790714414
+ },
+ "LDResCP_s22__model_final|stage1|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 920,
+  "merged_pair_rate": 0.16005567153792624,
+  "merge_events": 591,
+  "unique_merged_pairs_dedup": 156,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.014936116609681483,
+  "missed_rate": 0.011696958790714414
+ }
+}

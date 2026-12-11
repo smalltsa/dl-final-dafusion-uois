@@ -1,0 +1,74 @@
+{
+ "A_s44__model_final|stage0|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1313,
+  "merged_pair_rate": 0.2580581761006289,
+  "merge_events": 740,
+  "unique_merged_pairs_dedup": 222,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.016735648731329853,
+  "missed_rate": 0.03401115709915422
+ },
+ "A_s44__model_final|stage1|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1313,
+  "merged_pair_rate": 0.2580581761006289,
+  "merge_events": 740,
+  "unique_merged_pairs_dedup": 222,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.016735648731329853,
+  "missed_rate": 0.03401115709915422
+ },
+ "A_s44__model_final|stage0|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1347,
+  "merged_pair_rate": 0.2565225671300705,
+  "merge_events": 743,
+  "unique_merged_pairs_dedup": 227,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.016735648731329853,
+  "missed_rate": 0.03401115709915422
+ },
+ "A_s44__model_final|stage1|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1347,
+  "merged_pair_rate": 0.2565225671300705,
+  "merge_events": 743,
+  "unique_merged_pairs_dedup": 227,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.016735648731329853,
+  "missed_rate": 0.03401115709915422
+ },
+ "A_s44__model_final|stage0|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1419,
+  "merged_pair_rate": 0.24686847599164927,
+  "merge_events": 763,
+  "unique_merged_pairs_dedup": 240,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.016735648731329853,
+  "missed_rate": 0.03401115709915422
+ },
+ "A_s44__model_final|stage1|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1419,
+  "merged_pair_rate": 0.24686847599164927,
+  "merge_events": 763,
+  "unique_merged_pairs_dedup": 240,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.016735648731329853,
+  "missed_rate": 0.03401115709915422
+ }
+}

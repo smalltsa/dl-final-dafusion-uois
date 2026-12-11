@@ -1,0 +1,74 @@
+{
+ "LDResCP_s11__model_final|stage0|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 808,
+  "merged_pair_rate": 0.15880503144654087,
+  "merge_events": 540,
+  "unique_merged_pairs_dedup": 132,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.012056865215044088,
+  "missed_rate": 0.009717473456901205
+ },
+ "LDResCP_s11__model_final|stage1|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 808,
+  "merged_pair_rate": 0.15880503144654087,
+  "merge_events": 540,
+  "unique_merged_pairs_dedup": 132,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.012056865215044088,
+  "missed_rate": 0.009717473456901205
+ },
+ "LDResCP_s11__model_final|stage0|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 823,
+  "merged_pair_rate": 0.15673205103789753,
+  "merge_events": 544,
+  "unique_merged_pairs_dedup": 135,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.012056865215044088,
+  "missed_rate": 0.009717473456901205
+ },
+ "LDResCP_s11__model_final|stage1|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 823,
+  "merged_pair_rate": 0.15673205103789753,
+  "merge_events": 544,
+  "unique_merged_pairs_dedup": 135,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.012056865215044088,
+  "missed_rate": 0.009717473456901205
+ },
+ "LDResCP_s11__model_final|stage0|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 855,
+  "merged_pair_rate": 0.1487473903966597,
+  "merge_events": 548,
+  "unique_merged_pairs_dedup": 141,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.012056865215044088,
+  "missed_rate": 0.009717473456901205
+ },
+ "LDResCP_s11__model_final|stage1|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 855,
+  "merged_pair_rate": 0.1487473903966597,
+  "merge_events": 548,
+  "unique_merged_pairs_dedup": 141,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.012056865215044088,
+  "missed_rate": 0.009717473456901205
+ }
+}

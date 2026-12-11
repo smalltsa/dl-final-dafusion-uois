@@ -11,7 +11,7 @@ in training. Course requirements: change the dataset, change the architecture an
 a record of every attempt. Our setup: train DA-Fusion with a **dual Swin-T** backbone (87.5M params) on **TOD**
 (Tabletop Object Dataset, synthetic) instead of the paper's UOAIS-Sim, and test on real data (**OCID**, **OSD**).
 Main question: can we cut the most common real-world failure, **two touching objects predicted as one** ("merge"),
-without losing overall accuracy? Presentation ~12/21-22.
+without losing overall accuracy? Presentation Mon 12/21 (15 min + 5 min Q&A).
 
 ## 2. Repository map
 

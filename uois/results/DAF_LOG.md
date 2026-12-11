@@ -242,3 +242,40 @@
 - Latest training start moved from Sat 12/12 16:30 to **Sun 12/13 06:00** (cutoff file + both guards). Expected: starts ~Sat 02:15 / 04:25, second runs ~Sat 18:15 / 20:25,
   last training ends ~Sun 13:00, dev evals ~Sun 15:00.
 - No r19 result changes the final model (R15: LDResCP, 20k), its checkpoint or the sealed panel.
+
+## r19-pp (12/11 ~17:00 Taipei) - how much does the authors' OCID inference recipe change our dev numbers? EXPLORATORY, written before any result exists
+- Planned by Codex r19 (section 4), run by Claude. No training. Existing TOD-val-selected 20k checkpoints: A and LDResCP, s11 / s22 / s33 / s44, all model_final.
+- Recipe = upstream README command for OCID, unchanged: DAFUSION_KEEP_SOFT_MASKS=1, DAFUSION_CROP_TO_VALID=1 (crop to the valid-depth box before inference),
+  configs/postproc/postproc_ocid.json (score 0.8, mask 0.55, min 300 px, 2-1000 cm2 gate, NMS, plane reject, depth filter 0.84, trim to valid depth).
+- Everything else stays ours: the 748 OCID-dev images from the dev label pack, our GT, UCN multilabel_metrics averaged over the 720 images with objects, the same merge metric.
+- Report: per checkpoint OF / BF / merge under our protocol and under this recipe, the paired change, and the gap LDResCP - A under each. One recipe, no threshold sweep.
+- Limits fixed now: these thresholds were searched by the authors for OCID, so the result is not a fair headline number; UCN / MSMFormer do not get this recipe, so it is not
+  compared with them; the main tables keep our protocol whatever comes out; nothing here changes the final model or the sealed panel.
+
+### r19-pp result (BATCH_END 12/11 19:13, 8 of 8 checkpoints; OF / BF / merge, OCID-dev)
+| run | our protocol | authors recipe | change |
+|---|---|---|---|
+| A_s11 | 82.16 / 72.89 / 21.61 | 83.28 / 75.55 / 20.26 | 1.12 / 2.66 / -1.35 |
+| A_s22 | 81.21 / 71.80 / 24.97 | 82.20 / 74.40 / 23.27 | 0.99 / 2.60 / -1.70 |
+| A_s33 | 79.34 / 70.28 / 29.54 | 80.29 / 72.52 / 27.33 | 0.95 / 2.24 / -2.21 |
+| A_s44 | 80.35 / 71.33 / 26.83 | 81.17 / 73.58 / 25.65 | 0.82 / 2.25 / -1.18 |
+| LDResCP_s11 | 88.96 / 84.84 / 15.43 | 89.20 / 86.51 / 15.67 | 0.24 / 1.67 / 0.24 |
+| LDResCP_s22 | 88.15 / 83.41 / 16.61 | 88.38 / 84.89 / 16.85 | 0.23 / 1.48 / 0.24 |
+| LDResCP_s33 | 89.75 / 85.94 / 13.16 | 90.15 / 87.60 / 12.78 | 0.40 / 1.66 / -0.38 |
+| LDResCP_s44 | 89.90 / 85.93 / 13.22 | 90.17 / 87.56 / 12.95 | 0.27 / 1.63 / -0.27 |
+- our protocol: 4-seed mean A 80.77 / 71.58 / 25.74, LDResCP 89.19 / 85.03 / 14.61; mean gap 8.42 / 13.45 / -11.13; gap per seed: 6.80 / 11.95 / -6.18; 6.94 / 11.61 / -8.36; 10.41 / 15.66 / -16.38; 9.55 / 14.60 / -13.61.
+- authors recipe: 4-seed mean A 81.73 / 74.01 / 24.13, LDResCP 89.47 / 86.64 / 14.56; mean gap 7.74 / 12.63 / -9.56; gap per seed: 5.92 / 10.96 / -4.59; 6.18 / 10.49 / -6.42; 9.86 / 15.08 / -14.55; 9.00 / 13.98 / -12.70.
+- Our-protocol numbers are the RESULTS.md rows (two decimals). Exploratory, as fixed before the run: not a fair headline number, not compared with UCN / MSMFormer, main tables keep our protocol.
+
+## r20 (12/11 ~17:40 Taipei) - four teammates' V100 32 GB cards: 60k seeds 33 / 44 and a 2 x 2 at 60k. EXPLORATORY, dev only, written before any 60k result exists
+- Trained by teammates with the fixed package (code commit 056dec5ce, config hashes checked against this card), evaluated HERE with the same evaluator. Same schedule as r19
+  (60k it, batch 2); package checkpoint period 7,500, but the checkpoint choice stays model_0044999 vs model_final, higher TOD-val OF, tie -> earlier.
+  - unit 1 A60k_s33 + LDResCP60k_s33, then unit 3 ACP60k_s33 (same card) | unit 2 A60k_s44 + LDResCP60k_s44, then unit 6 ACP60k_s44 (same card)
+  - unit 4 ACP60k_s11 + LDRes60k_s11 | unit 5 ACP60k_s22 + LDRes60k_s22
+- Q1 (under-training): the r19 rule, applied per seed to s11, s22 (our card) and s33, s44 (teammates). All seeds that arrive are listed.
+- Q2 (where does the gain come from at 60k): 2 x 2 for s11 and s22 = A, ACP (copy-paste only), LDRes (architecture only: local_depth fusion + boundary head on depth res2), LDResCP.
+  Per seed, OF / BF / merge: copy-paste effect = mean(ACP - A, LDResCP - LDRes); architecture effect = mean(LDRes - A, LDResCP - ACP); all four single differences are shown.
+  Wording: "both parts help at 60k" only if OF rises in all four single differences on both seeds; otherwise state which ones did not.
+  Limit fixed now: A / LDResCP come from our card and ACP / LDRes from a teammate's card (same GPU model and software), and there are two seeds.
+- Missing or late runs (first units due Tue 12/15 18:00, second units Thu 12/17 12:00) are reported as missing. No r20 result changes the final model or the sealed panel.
+- The paper's own training set (UOAIS-Sim, 39 GB, authors' Google Drive) is being fetched to /opt/uoisl/uoais_sim; Drive quota exceeded at 17:30, retry every 30 min. No run planned yet.

@@ -1,0 +1,74 @@
+{
+ "A_s11__model_final|stage0|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1040,
+  "merged_pair_rate": 0.20440251572327045,
+  "merge_events": 659,
+  "unique_merged_pairs_dedup": 179,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.026633075400395896,
+  "missed_rate": 0.039409753464099334
+ },
+ "A_s11__model_final|stage1|d1": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5088,
+  "merged_pairs": 1040,
+  "merged_pair_rate": 0.20440251572327045,
+  "merge_events": 659,
+  "unique_merged_pairs_dedup": 179,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.026633075400395896,
+  "missed_rate": 0.039409753464099334
+ },
+ "A_s11__model_final|stage0|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1064,
+  "merged_pair_rate": 0.20262807084364884,
+  "merge_events": 661,
+  "unique_merged_pairs_dedup": 182,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.026633075400395896,
+  "missed_rate": 0.039409753464099334
+ },
+ "A_s11__model_final|stage1|d2": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5251,
+  "merged_pairs": 1064,
+  "merged_pair_rate": 0.20262807084364884,
+  "merge_events": 661,
+  "unique_merged_pairs_dedup": 182,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.026633075400395896,
+  "missed_rate": 0.039409753464099334
+ },
+ "A_s11__model_final|stage0|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1107,
+  "merged_pair_rate": 0.19258872651356992,
+  "merge_events": 678,
+  "unique_merged_pairs_dedup": 190,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.026633075400395896,
+  "missed_rate": 0.039409753464099334
+ },
+ "A_s11__model_final|stage1|d4": {
+  "images": 748,
+  "gt_objects": 5557,
+  "adj_pairs": 5748,
+  "merged_pairs": 1107,
+  "merged_pair_rate": 0.19258872651356992,
+  "merge_events": 678,
+  "unique_merged_pairs_dedup": 190,
+  "scenes_with_merge": 28,
+  "overseg_rate": 0.026633075400395896,
+  "missed_rate": 0.039409753464099334
+ }
+}
