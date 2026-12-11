@@ -2,7 +2,7 @@
 
 NYCU 深度學習期末專題（組隊）。論文是 **DA-Fusion**（teamROBI，ICRA 2025）：用 RGB + 深度圖，把桌上每個物體分割出來，包括訓練時沒看過的物體。
 
-**期末簡報（草稿）**：<https://smalltsa.github.io/dl-final-dafusion-uois/>。用電腦看，`→` 下一步、`←` 上一步、`N` 看講稿、`G` 總覽。
+**期末簡報（草稿）**：<https://smalltsa.github.io/dl-final-dafusion-uois/>。用電腦看（手機請橫放，點右邊下一步、點左邊上一步）；`→` 下一步、`←` 上一步、`N` 看講稿、`G` 總覽。
 
 ## 我們做了什麼
 
