@@ -141,6 +141,9 @@ class DAFusion(nn.Module):
                 aux_weight_dict.update({k + f"_{i}": v for k, v in weight_dict.items()})
             weight_dict.update(aux_weight_dict)
         losses = ["labels", "masks"] + (["amodal"] if amodal_w > 0 else [])
+        pairsep_w = cfg.MODEL.DAFUSION.get("PAIR_SEP_WEIGHT", 0.0)   # r22 PairSep, final layer only
+        if pairsep_w > 0:
+            weight_dict["loss_pairsep"] = pairsep_w
         criterion = SetCriterion(
             sem_seg_head.num_classes,
             matcher=matcher,
@@ -150,6 +153,7 @@ class DAFusion(nn.Module):
             num_points=cfg.MODEL.MASK_FORMER.TRAIN_NUM_POINTS,
             oversample_ratio=cfg.MODEL.MASK_FORMER.OVERSAMPLE_RATIO,
             importance_sample_ratio=cfg.MODEL.MASK_FORMER.IMPORTANCE_SAMPLE_RATIO,
+            pairsep_weight=pairsep_w,
         )
         return {
             "backbone": backbone,

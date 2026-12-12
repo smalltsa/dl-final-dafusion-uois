@@ -9,6 +9,7 @@ For RGB-only / depth-only ablations the fusion is bypassed (single branch passth
 selected by ``MODEL.DAFUSION.INPUT_TYPE``.
 """
 import torch.nn as nn
+import torch.nn.functional as F
 from timm.layers import trunc_normal_
 from detectron2.modeling import BACKBONE_REGISTRY, Backbone, ShapeSpec
 
@@ -81,6 +82,8 @@ class DualSwinFusionBackbone(Backbone):
             self.geom_prior = cfg.MODEL.DAFUSION.GEOMETRY_PRIOR
             self.depth_encoding = cfg.INPUT.DEPTH_ENCODING
             self.has_validity = cfg.INPUT.DEPTH_VALIDITY_CHANNEL
+            self.valid_gate = cfg.MODEL.DAFUSION.get("VALID_GATE", False)   # r22 ValidGate
+            assert not self.valid_gate or self.has_validity, "VALID_GATE needs INPUT.DEPTH_VALIDITY_CHANNEL"
             self.fusions = nn.ModuleDict()
             for i, name in enumerate(self._out_features):
                 self.fusions[name] = FusionStage(
@@ -92,6 +95,7 @@ class DualSwinFusionBackbone(Backbone):
                     geom_max_pairs=cfg.MODEL.DAFUSION.GEOM_MAX_PAIRS,
                     use_ds=cfg.MODEL.DAFUSION.USE_DS,
                     dc_mode=cfg.MODEL.DAFUSION.DC_MODE,
+                    valid_gate=self.valid_gate,
                 )
             # per-stage KV grid size, needed to pool depth onto the key grid
             self._kv_strides = strides
@@ -148,7 +152,12 @@ class DualSwinFusionBackbone(Backbone):
         for i, name in enumerate(self._out_features):
             dt = (self._depth_tokens(depth, fr[name], self._kv_strides[i])
                   if self.geom_prior else None)
-            out[name] = self.fusions[name](fr[name], fd[name], dt)
+            if getattr(self, "valid_gate", False):
+                # r22: measured fraction of each stage cell (validity channel 3 is 0/1 and not normalised)
+                v = F.adaptive_avg_pool2d(depth[:, 3:4], fr[name].shape[-2:]).to(fr[name].dtype)
+                out[name] = self.fusions[name](fr[name], fd[name], dt, v)
+            else:
+                out[name] = self.fusions[name](fr[name], fd[name], dt)
         return out
 
     def output_shape(self):

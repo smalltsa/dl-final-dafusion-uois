@@ -95,7 +95,7 @@ class SetCriterion(nn.Module):
     """
 
     def __init__(self, num_classes, matcher, weight_dict, eos_coef, losses,
-                 num_points, oversample_ratio, importance_sample_ratio):
+                 num_points, oversample_ratio, importance_sample_ratio, pairsep_weight=0.0, pairsep_radius=2):
         """Create the criterion.
         Parameters:
             num_classes: number of object categories, omitting the special no-object category
@@ -118,6 +118,15 @@ class SetCriterion(nn.Module):
         self.num_points = num_points
         self.oversample_ratio = oversample_ratio
         self.importance_sample_ratio = importance_sample_ratio
+
+        # r22 PairSep (DL final): final-layer loss that keeps a query off its adjacent GT neighbour. 0 = off.
+        self.pairsep_weight = float(pairsep_weight)
+        if self.pairsep_weight > 0:
+            import cv2
+            r = int(pairsep_radius)
+            kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))   # same disk as merge_metric.py
+            self.register_buffer("pairsep_kernel", torch.as_tensor(kernel, dtype=torch.float32)[None, None],
+                                 persistent=False)
 
     def loss_labels(self, outputs, targets, indices, num_masks):
         """Classification loss (NLL)
@@ -188,6 +197,41 @@ class SetCriterion(nn.Module):
         del src_masks
         del target_masks
         return losses
+
+    def loss_pairsep(self, outputs, targets, indices, num_masks):
+        """r22 PairSep. GT objects a, b are adjacent under the evaluator's rule (dilate both with the radius-r disk,
+        the two dilations meet). On a's visible pixels the query matched to a must beat the query matched to b by a
+        margin of 1 logit: mean over a's pixels of relu(1 - L_a + L_b). Both directions, then the mean over all ordered
+        pairs in the batch. No adjacent pair -> a differentiable zero. Computed at the prediction resolution."""
+        pred = outputs["pred_masks"]                                   # (B, Q, h, w)
+        h, w = pred.shape[-2:]
+        pad = self.pairsep_kernel.shape[-1] // 2
+        terms = []
+        for b, (t, (src, tgt)) in enumerate(zip(targets, indices)):
+            masks = t["masks"]
+            n = masks.shape[0]
+            if n < 2:
+                continue
+            m = masks.to(device=pred.device, dtype=torch.float32)
+            dil = F.conv2d(m[:, None], self.pairsep_kernel.to(m), padding=pad)[:, 0] > 0
+            flat = dil.flatten(1).float()
+            adjacent = (flat @ flat.T) > 0
+            adjacent.fill_diagonal_(False)
+            if not adjacent.any():
+                continue
+            visible = F.interpolate(m[:, None], size=(h, w), mode="area")[:, 0] > 0.5
+            query_of = torch.full((n,), -1, dtype=torch.long, device=pred.device)
+            query_of[tgt.to(pred.device)] = src.to(pred.device)
+            logits = pred[b].float()
+            for a, c in adjacent.nonzero().tolist():
+                qa, qc = int(query_of[a]), int(query_of[c])
+                if qa < 0 or qc < 0 or not visible[a].any():
+                    continue
+                pix = visible[a]
+                terms.append(F.relu(1.0 - logits[qa][pix] + logits[qc][pix]).mean())
+        if not terms:
+            return {"loss_pairsep": pred.sum() * 0.0}
+        return {"loss_pairsep": torch.stack(terms).mean()}
 
     def _get_src_permutation_idx(self, indices):
         # permute predictions following indices
@@ -279,6 +323,8 @@ class SetCriterion(nn.Module):
         losses = {}
         for loss in self.losses:
             losses.update(self.get_loss(loss, outputs, targets, indices, num_masks))
+        if self.pairsep_weight > 0:   # r22: final decoder layer only, with its own Hungarian matches
+            losses.update(self.loss_pairsep(outputs_without_aux, targets, indices, num_masks))
 
         # In case of auxiliary losses, we repeat this process with the output of each intermediate layer.
         if "aux_outputs" in outputs:

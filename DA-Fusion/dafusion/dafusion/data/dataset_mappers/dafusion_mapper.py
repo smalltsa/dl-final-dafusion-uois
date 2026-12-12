@@ -73,6 +73,7 @@ class DAFusionDatasetMapper:
         self.depth_max = cfg.INPUT.DEPTH_MAX
         self.depth_noise = cfg.INPUT.DEPTH_NOISE
         self.hole_pattern = cfg.INPUT.DEPTH_HOLE_PATTERN        # measured dead-band/shadow holes
+        self.hole_mix = cfg.INPUT.get("DEPTH_HOLE_MIX", False)  # r22 HoleMix: ellipse-hole mean 4 or 24
         self.keep_empty_neg = cfg.INPUT.KEEP_EMPTY_NEGATIVES   # train empty views as negatives
         self.validity_channel = cfg.INPUT.DEPTH_VALIDITY_CHANNEL   # emit a 4th "measured?" channel
         # height above the fitted support plane: 0 on the floor/table, positive on objects standing on
@@ -127,7 +128,7 @@ class DAFusionDatasetMapper:
         augmentation first, if enabled). Copy-paste modifies the raw depth before this."""
         noisy = self.is_train and self.depth_noise
         if noisy:
-            depth_mm = augment_depth_mm(depth_mm, hole_pattern=self.hole_pattern)
+            depth_mm = augment_depth_mm(depth_mm, hole_pattern=self.hole_pattern, hole_mix=self.hole_mix)
         # from RAW depth: the plane fit must see metric-ish depth, not an encoded representation.
         # Quantised to uint8 so it can ride the same nearest-neighbour warp as the validity mask.
         self._pending_height = (np.clip(plane_height_map(depth_mm), 0.0, 1.0) * 255.0).astype(np.uint8) \

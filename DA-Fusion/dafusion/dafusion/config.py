@@ -109,6 +109,9 @@ def add_dafusion_config(cfg):
     # isotropic gradient dropout. Requires DEPTH_NOISE=True; see data/depth_noise.py PATTERN
     # and docs/EXPERIMENTS.md Track 9b.
     cfg.INPUT.DEPTH_HOLE_PATTERN = False
+    # r22 HoleMix (DL final, 12/12): ellipse-hole Poisson mean 4 or 24 per corrupted frame (equal chance) instead of 14.
+    # Same expected hole count, more spread in severity. Requires DEPTH_NOISE=True. Off = original recipe exactly.
+    cfg.INPUT.DEPTH_HOLE_MIX = False
     # RGB-D copy-paste augmentation (Simple Copy-Paste): paste object instances from other
     # training images to synthesize denser touching/occluded clutter -> teaches instance
     # separation (data/depth_xyz.py has no bearing; see data/copy_paste.py). Train-only.
@@ -217,6 +220,12 @@ def add_dafusion_config(cfg):
     # objective never asks the model to separate adjacent instances -- Boundary F runs 4-8
     # pts below Overlap F. See modeling/boundary_head.py.
     cfg.MODEL.DAFUSION.BOUNDARY_WEIGHT = 0.0
+    # r22 PairSep (DL final, 12/12): weight of the final-layer loss that keeps a query off its adjacent GT neighbour
+    # (adjacency = merge_metric.py radius-2 disk rule). 0 = off = original model exactly.
+    cfg.MODEL.DAFUSION.PAIR_SEP_WEIGHT = 0.0
+    # r22 ValidGate (DL final, 12/12): with DC_MODE local_depth, the depth residual becomes v*d + (1-v)*rgb where v is the
+    # depth-validity channel pooled to each stage. Needs INPUT.DEPTH_VALIDITY_CHANNEL. False = original model exactly.
+    cfg.MODEL.DAFUSION.VALID_GATE = False
     cfg.MODEL.DAFUSION.BOUNDARY_HIDDEN = 64
     # DL-final patch: contact-weighted boundary supervision (defaults = repo behaviour)
     cfg.MODEL.DAFUSION.BOUNDARY_CONTACT_WEIGHT = 1.0

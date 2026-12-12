@@ -313,3 +313,26 @@
   - s55 / s66: LDResCP - A for OF and merge, listed separately from the four original pairs.
 - Cards: the 20k parents A_s22 / s33 / s44 and DEPTH_s22 come from other cards; at 60k, s11 / s22 mix our card (A, LDResCP) with a teammate card (ACP, LDRes). Stated with every number.
 - None of this changes the final model (LDResCP, 20k) or any sealed result.
+
+## r22 (12/12 ~18:30 Taipei) - five new changes for the last week. EXPLORATORY, dev only, written before any code or run of r22 exists
+- Owner's request (12/12 17:00): "we could still try more kinds of changes". Plan by Codex (planner, xhigh): notes/codex_r22_schedule_1212.md, brief notes/codex_r22_brief_1212.md.
+  Owner approved the plan and moved the latest training start on v100b from Sun 12/13 06:00 to **Thu 12/17 18:00** (train_cutoff.txt, both deadline guards restarted 12/12 17:56).
+  Tables freeze Fri 12/18 18:00. None of this changes the final model (LDResCP, 20k) or any sealed result; no sealed or OSD evaluation of r22 variants.
+- Parent of every trained variant: the 20k LDResCP recipe (group B, local_depth DC, depth_res2 boundary source, copy-paste 0.5 / 3, batch 2, 20,000 iterations), fresh start, one switch on.
+  Each switch is default-off; default-off must reproduce the parent exactly (CPU parity test) before the first run.
+  - **HoleMix**: per corrupted training frame the Poisson mean of the depth-hole ellipses is 4 or 24 with equal chance (parent: 14). Pixels already invalid stay invalid.
+  - **PairSep**: extra loss on the final decoder layer, weight 1. With the final Hungarian matches, for every pair of GT instances that are adjacent under the evaluator's
+    radius-2 disk rule, hinge relu(1 - own_logit + neighbour_logit) averaged over each object's visible pixels, both directions, then averaged over pairs. No adjacent pair -> zero.
+  - **ValidGate**: in the local depth fusion the depth residual d becomes v * d + (1 - v) * rgb, v = depth-validity channel pooled to the stage resolution; projection kept.
+- Runs (two workers, 4 seeds each, all four seeds are finished whatever the first two show): HoleMix s11/s22 -> PairSep s11/s22 -> ValidGate s11/s22 -> HoleMix s33/s44 -> PairSep s33/s44 ->
+  ValidGate s33/s44. If capacity slips, ValidGate is dropped first (s33/s44 before s11/s22). Teammate cards may take rows if the owner arranges it; the card is stated with every number.
+- Inference only, no training (OCID-dev only, TOD-selected A and LDResCP checkpoints s11/s22/s33/s44, each against its own ordinary output, distinct output tags):
+  - **Flip**: horizontal-flip second view (existing predictor TTA); before the normal score painting, a lower-scoring mask from the OTHER view with mask IoU >= 0.70 to a kept one is dropped;
+    the original view wins ties.
+  - **BehindPlane**: on the cached visible instance maps, fit the support plane (postproc_v2.fit_support_plane, depth in metres); drop a mask if >= 50 % of its pixels have usable depth and plane
+    estimate and >= 90 % of those lie > 3 cm behind the plane. A failed plane fit keeps every mask.
+- Checkpoint rule: TOD-val OF picks 15k vs final, tie -> 15k. Report OCID-dev OF / BF / P75, d2 merge, missed and overseg for every seed, unrounded same-seed differences to LDResCP
+  (and for Flip / BehindPlane to the same checkpoint without them), with reversed, zero and missing cells listed.
+- Reading rule: two seeds = screen only. A merge finding earns 30 s on the existing failures slide only if all four same-seed pairs lower d2 merge, the mean reduction is >= 1.0 point, mean OF and
+  mean BF each hold or improve, and mean missed rises by <= 0.25 points. BehindPlane: fewer masks with >= 90 % GT-background pixels on all four seeds under the same safeguards.
+  Every r22 attempt goes into the attempts table whatever the result. The 60 failure labels (12/16) are used descriptively only.

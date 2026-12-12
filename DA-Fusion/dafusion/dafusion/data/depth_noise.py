@@ -24,6 +24,7 @@ NOISE = dict(
     # original UCN params gave only ~0.3%. Two mechanisms: (1) larger/more random ellipses,
     # (2) edge dropout at depth discontinuities (where real sensors actually fail).
     ellipse_dropout_mean=14.0,   # Poisson mean #ellipse holes
+    ellipse_mix_means=(4.0, 24.0),   # r22 HoleMix (INPUT.DEPTH_HOLE_MIX): per frame one of these, equal chance
     ellipse_gamma_shape=3.0,     # radii ~ Gamma(3, 6) px  (mean ~18px, bigger holes)
     ellipse_gamma_scale=6.0,
     edge_dropout_frac=0.55,      # fraction of high-gradient (edge) pixels dropped
@@ -94,10 +95,11 @@ def _gp_noise(depth, rng):
     return depth
 
 
-def _dropout_ellipses(depth, rng):
-    """Zero out a Poisson number of random ellipses (missing-depth holes), as in DexNet/UCN."""
+def _dropout_ellipses(depth, rng, mean=None):
+    """Zero out a Poisson number of random ellipses (missing-depth holes), as in DexNet/UCN.
+    mean=None keeps the original Poisson mean (r22 HoleMix passes 4 or 24)."""
     depth = depth.copy()
-    n = rng.poisson(NOISE["ellipse_dropout_mean"])
+    n = rng.poisson(NOISE["ellipse_dropout_mean"] if mean is None else mean)
     if n == 0:
         return depth
     nz = np.array(np.nonzero(depth > 0)).T          # (N,2) row,col of valid pixels
@@ -185,7 +187,7 @@ def inpaint_holes_u8(depth3, kernel_size=3):
     return np.where(depth3 == 0, inpainted, depth3)
 
 
-def augment_depth_mm(depth_mm, rng=np.random, hole_pattern=False):
+def augment_depth_mm(depth_mm, rng=np.random, hole_pattern=False, hole_mix=False):
     """Corrupt a raw (H,W) float mm depth map. ~10% of frames pass through clean.
 
     `rng` must expose the LEGACY numpy API (`rand`, `randint`) as well as `random` — i.e. pass
@@ -193,6 +195,10 @@ def augment_depth_mm(depth_mm, rng=np.random, hole_pattern=False):
 
     hole_pattern=True (INPUT.DEPTH_HOLE_PATTERN) additionally reproduces the *measured* real hole
     geometry: a systematic frame-edge dead band and directional occlusion shadows. See PATTERN.
+
+    hole_mix=True (r22, INPUT.DEPTH_HOLE_MIX): the ellipse-hole Poisson mean is 4 or 24 with equal chance per
+    corrupted frame instead of 14 (same expected count, more spread). hole_mix=False draws no extra random number,
+    so the original recipe is reproduced exactly for the same RNG state.
     """
     if rng.rand() < NOISE["p_clean"]:
         return depth_mm
@@ -202,7 +208,8 @@ def augment_depth_mm(depth_mm, rng=np.random, hole_pattern=False):
         d = _directional_shadow(d, rng)   # one-sided shadow (real structured-light geometry)
     else:
         d = _edge_dropout(d, rng)         # isotropic gradient dropout (original recipe)
-    d = _dropout_ellipses(d, rng)         # plus random ellipse holes
+    mean = NOISE["ellipse_mix_means"][rng.randint(2)] if hole_mix else None
+    d = _dropout_ellipses(d, rng, mean)   # plus random ellipse holes
     if hole_pattern:
         d = _dead_band(d, rng)            # the dominant real artifact; apply last so it wins
     return d
