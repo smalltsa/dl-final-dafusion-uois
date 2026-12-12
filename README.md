@@ -27,13 +27,13 @@ NYCU 深度學習期末專題（組隊）。論文是 **DA-Fusion**（teamROBI�
 | **LDResCP** | **89.19** | **85.03** | **14.60%** |
 
 - 最穩定有效的兩個改動：
-  - **copy-paste**：16 組同 seed 比較全部變好（4 種模型 × 4 個 seed），merge 平均少 3.95 個百分點。
+  - **copy-paste**：16 組同 seed 比較全部變好（4 種模型 × 4 個 seed），merge 平均少 3.95 個百分點。但這只在新的融合方式上成立：加在原始架構上（ACP，4 個 seed），merge 平均少 2.69 個百分點，Overlap F / Boundary F 卻有 3 個 seed 變差。
   - **以深度為主的融合**：沒開 copy-paste 時 8 組全部變好，開了之後 8 組有 7 組變好（例外是 s22 的 LDResCP 對 LDCP）。
 - 有了上面兩個改動後，再加深度分支的 boundary head 幫助不明顯（4 個 seed 有好有壞）。
-- 訓練縮短 40%（12k iterations，目前只在 LDRes 上試了 3 個 seed）：merge 都變低，但 Overlap F / Boundary F 有升有降，TOD-val 略差，所以不能說比較好。
+- 訓練縮短 40%（12k iterations，LDRes 和 LDResCP 各 4 個 seed）：8 組 merge 全部變低，但 Overlap F / Boundary F 有升有降，TOD-val 都略差，所以不能說比較好。最終模型仍是 20k 的 LDResCP。
 - boundary loss（B）和接觸縫加權（C）沒有穩定幫助，不同 seed 有好有壞。
 - 這些是 dev 的數字，方法也是看 dev 選的，所以會偏樂觀。公平的最後驗證是 **sealed 測試，12/10 下午已經跑完**（15 格全部有效），分數還沒放進這個 repo，由 repo 擁有者決定何時公開。
-- GPU 上還在跑最後兩批探索實驗（r17、r18），預計 12/12（六）早上跑完。接著跑 4 個長訓練（r19：A 和最終模型各練 3 倍久，2 個 seed），確認進步不是因為 baseline 沒練夠，預計 12/13（日）下午有結果。其中最重要的是 **ACP（原始架構 + copy-paste）**，用來確認 copy-paste 對原始架構是不是也有效。
+- 最後兩批探索實驗（r17、r18）12/12（六）早上跑完了。現在 GPU 在跑 4 個長訓練（r19：A 和最終模型各練 3 倍久，2 個 seed），確認進步不是因為 baseline 沒練夠，預計 12/13（日）下午有結果。
 - 還沒做：報告、投影片（12/21 週一報告），分工待討論。
 
 ## 先看哪些檔案

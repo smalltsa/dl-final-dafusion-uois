@@ -1,0 +1,1 @@
+model_final.pth todval_F(model_0008999)=0.9614758801067161 todval_F(final)=0.9645010981191294

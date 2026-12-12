@@ -1,6 +1,6 @@
-# STATUS — snapshot 2026-12-11 20:00 (Taipei)
+# STATUS — snapshot 2026-12-12 08:00 (Taipei)
 
-Update this file whenever the state changes. Numbers: `RESULTS.md` (88 runs). Queue files in `uois/queue/` are snapshots of the live ones.
+Update this file whenever the state changes. Numbers: `RESULTS.md` (93 runs). Queue files in `uois/queue/` are snapshots of the live ones.
 
 ## Now
 
@@ -8,7 +8,20 @@ Update this file whenever the state changes. Numbers: `RESULTS.md` (88 runs). Qu
 - **R15 sealed panel: DONE** 12/10 15:29, 15/15 cells valid on the first try, integrity check passed. The scores are with the owner and are
   **not in this repo** until the owner decides.
 - **Presentation: Mon 12/21**, 15 min + 5 min Q&A.
-- r17 is finished. r18 is running (ACP seeds 22 / 33 / 44, LDResCP12k seeds 22 / 44), then the 60k runs (r19). All exploratory, dev only.
+- r17 and r18 are finished (last dev result 12/12 07:07, results below). Both workers now run the 60k runs (r19). All exploratory, dev only.
+
+## r18 results (finished 12/12 07:07; OCID-dev, 4 seeds, same-seed differences)
+
+| comparison | ΔOF | ΔBF | Δmerge | 4-seed means (OF / BF / merge) |
+|---|---|---|---|---|
+| ACP − A (copy-paste on the baseline) | -0.36 (up 1/4) | -0.46 (up 1/4) | -2.69 (lower 3/4) | 80.41 / 71.12 / 23.05 vs 80.76 / 71.57 / 25.74 |
+| LCP − LOCAL (copy-paste with local fusion, for comparison) | +1.44 (up 4/4) | +2.53 (up 4/4) | -4.59 (lower 4/4) | 86.21 / 81.11 / 19.32 vs 84.77 / 78.58 / 23.91 |
+| LDResCP12k − LDResCP (12k instead of 20k iterations) | +0.36 (up 3/4) | +0.05 (up 2/4) | -3.09 (lower 4/4) | 89.56 / 85.08 / 11.51 vs 89.19 / 85.03 / 14.60 |
+
+- r18 rule (`notes/codex_r18_schedule_1211.md`, point 4): ACP did **not** raise OF/BF and lower merge on all four seeds, so the copy-paste
+  finding is **not** extended to baseline A. On A, copy-paste lowers merging on 3/4 seeds but OF/BF go down on 3/4.
+  The 16/16 claim stays for the four local-fusion variants. Wording for the talk: copy-paste helps together with the new fusion.
+- The 12k schedule merges less on every seed, OF/BF are mixed and TOD-val OF is lower on all four (mean -0.73). Exploratory: the final model stays the 20k LDResCP chosen by R15.
 
 ## r20 / r21: teammates' cards (Sat 12/12 to Mon 12/14)
 
@@ -29,7 +42,7 @@ LDResCP 89.47 / 86.64 / 14.56. LDResCP leads on every seed under both. Explorato
 
 ## r19: 60k-iteration control (queued 12/11, starts after r18)
 
-Does LDResCP's lead over A survive 3x training? w1: A60k_s11 -> LDResCP60k_s22, w2: LDResCP60k_s11 -> A60k_s22, ~16 h each, expected end ~Sun 12/13 evening + evals.
+Does LDResCP's lead over A survive 3x training? w1: A60k_s11 -> LDResCP60k_s22, w2: LDResCP60k_s11 -> A60k_s22, ~16 h each, expected end ~Sun 12/13 afternoon + evals (~1 h).
 Latest training start is now **Sun 12/13 06:00** (this replaces the Sat 16:30 below). The reading rule was fixed before any result: `DAF_LOG.md` r19.
 Seeds 33 / 44 come from teammates (r20 above).
 Plan and the comparison with UCN / MSMFormer on the same dev images: `notes/codex_r19_long_training_1211.md`.
@@ -40,12 +53,10 @@ Two training workers share the card, ~5 h 19 min per 20k run (~3 h 10 for 12k), 
 
 | worker | running now | waiting |
 |---|---|---|
-| w1 (`queue/runs_v100b.txt`) | ACP_s33 (~20:30) | ACP_s44, LDResCP12k_s22, then A60k_s11, LDResCP60k_s22 |
-| w2 (`queue/runs_v100b_w2.txt`) | ACP_s22 (~midnight) | LDResCP12k_s44, then LDResCP60k_s11, A60k_s22 |
+| w1 (`queue/runs_v100b.txt`) | A60k_s11 (started 12/12 06:03, ~Sat 22:40) | LDResCP60k_s22 |
+| w2 (`queue/runs_v100b_w2.txt`) | LDResCP60k_s11 (started 12/12 03:49, ~Sat 20:00) | A60k_s22 |
 
-**ACP = baseline A + copy-paste** (new in r18): does copy-paste also help the original architecture? 4 seeds. s11 so far: -1.02 OF / -1.23 BF / +1.66 merge vs A (one seed, wait for the rest).
-Latest training start on this card: **Sun 12/13 06:00** (`queue/train_cutoff.txt`).
-Drop order if late or disk < 10 GB: LDResCP12k_s44, LDResCP12k_s22, then ACP_s44, ACP_s22.
+Two 60k runs share the card, so each takes ~16-19 h. Latest training start on this card: **Sun 12/13 06:00** (`queue/train_cutoff.txt`).
 Plans: `notes/codex_r17_schedule_1210.md`, `notes/codex_r18_schedule_1211.md`, both pre-registered in `DAF_LOG.md`.
 
 ## New dev results since 12/09 (OCID-dev OF / BF / merge, same-seed difference to the parent in brackets)
@@ -72,6 +83,11 @@ Plans: `notes/codex_r17_schedule_1210.md`, `notes/codex_r18_schedule_1211.md`, b
 | LDResCP12k_s11 | 88.47 | 83.76 | 14.30 | LDResCP (-0.49 / -1.08 / -1.12) |
 | LDResCP12k_s33 | 89.79 | 84.68 | 9.86 | LDResCP (+0.04 / -1.26 / -3.29) |
 | ACP_s11 (`model_0014999`) | 81.14 | 71.66 | 23.27 | A (-1.02 / -1.23 / +1.66) |
+| ACP_s22 | 80.35 | 71.65 | 20.95 | A (-0.87 / -0.15 / -4.02) |
+| ACP_s33 | 80.06 | 70.36 | 25.29 | A (+0.72 / +0.08 / -4.25) |
+| ACP_s44 | 80.08 | 70.78 | 22.70 | A (-0.27 / -0.55 / -4.13) |
+| LDResCP12k_s22 | 89.13 | 84.98 | 13.03 | LDResCP (+0.98 / +1.57 / -3.58) |
+| LDResCP12k_s44 | 90.83 | 86.90 | 8.86 | LDResCP (+0.93 / +0.97 / -4.36) |
 
 These came after the R15 rule was applied, so they do not change the winner or its seats.
 

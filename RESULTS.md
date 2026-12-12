@@ -48,7 +48,7 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDResCP | LDRes | LDRes + copy-paste (p 0.5, n 3) | s11, s22, s33, s44 |
 | LDepthResCP | LDepthRes | LDepthRes + copy-paste (p 0.5, n 3) | s11, s22, s33, s44 |
 | LDepthResRGB30 | LDepthRes | LDepthRes + RGB modality dropout 0.3 | s22 |
-| ACP | A | A + copy-paste (p 0.5, n 3), fusion unchanged (r18 control) | s11 |
+| ACP | A | A + copy-paste (p 0.5, n 3), fusion unchanged (r18 control) | s11, s22, s33, s44 |
 | LCP | LOCAL | LOCAL + copy-paste (p 0.5, n 3) | s11, s22, s33, s44 |
 | LCP80 | LOCAL | LOCAL + copy-paste (p 0.8, n 5) | s22 |
 | LRGB30 | LOCAL | LOCAL + RGB modality dropout 0.3 | s11, s22 |
@@ -59,7 +59,7 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LCycle | LOCAL | LOCAL, short schedule (7.5k iters, lr 3e-5, warmup 200) | s22 |
 | LDRes12k | LDRes | LDRes with 12k instead of 20k iterations (cosine compressed; selection ckpt model_0008999) - compute comparison | s11, s22, s33, s44 |
 | FusedResCP | LDResCP | LDResCP with the boundary head on fused res2 instead of depth res2 (BOUNDARY_SOURCE fused) | s11, s22, s33, s44 |
-| LDResCP12k | LDResCP | LDResCP with 12k instead of 20k iterations (selection ckpt model_0008999) - compute comparison | s11, s33 |
+| LDResCP12k | LDResCP | LDResCP with 12k instead of 20k iterations (selection ckpt model_0008999) - compute comparison | s11, s22, s33, s44 |
 | DEPTH | A | depth-only input (single modality: the fusion stages are bypassed) | s11, s22 |
 | DepthB | DEPTH | depth-only input + boundary head (weight 5) | s22 |
 | RGB | A | RGB-only input (single modality: the fusion stages are bypassed) | s11 |
@@ -127,6 +127,9 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDepthResCP_s44 | final | 97.31 | 94.22 | 2.80 | 89.81 | 86.11 | 85.28 | 12.76 | 0.14 | 1.76 | v100b |
 | LDepthResRGB30_s22 | final | 97.53 | 94.49 | 3.80 | 87.99 | 83.27 | 79.87 | 17.65 | 0.31 | 2.02 | v100b |
 | ACP_s11 | 0014999 | 96.53 | 92.79 | 3.49 | 81.14 | 71.66 | 72.47 | 23.27 | 1.51 | 3.69 | v100b |
+| ACP_s22 | final | 96.27 | 92.78 | 3.69 | 80.35 | 71.65 | 74.77 | 20.95 | 1.21 | 3.60 | v100b |
+| ACP_s33 | final | 96.20 | 92.49 | 3.64 | 80.06 | 70.36 | 70.56 | 25.29 | 1.17 | 3.22 | v100b |
+| ACP_s44 | final | 96.10 | 92.38 | 3.49 | 80.08 | 70.78 | 73.60 | 22.70 | 1.15 | 3.74 | v100b |
 | LCP_s11 | final | 97.22 | 94.51 | 2.58 | 86.35 | 81.34 | 78.71 | 19.12 | 0.31 | 1.94 | v100b |
 | LCP_s22 | final | 97.18 | 94.41 | 2.92 | 86.22 | 81.11 | 77.69 | 18.87 | 0.79 | 1.58 | v100b |
 | LCP_s33 | final | 97.16 | 94.24 | 2.72 | 85.66 | 80.77 | 77.86 | 20.55 | 0.58 | 1.80 | v100b |
@@ -151,7 +154,9 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | FusedResCP_s33 | final | 97.16 | 94.06 | 2.58 | 89.32 | 85.34 | 84.87 | 13.39 | 0.23 | 1.62 | v100b |
 | FusedResCP_s44 | final | 97.41 | 94.49 | 2.98 | 90.34 | 86.33 | 85.49 | 12.93 | 0.25 | 1.93 | v100b |
 | LDResCP12k_s11 | final | 96.48 | 92.92 | 3.26 | 88.47 | 83.76 | 82.98 | 14.30 | 0.23 | 2.03 | v100b |
+| LDResCP12k_s22 | final | 96.43 | 93.02 | 3.67 | 89.13 | 84.98 | 84.91 | 13.03 | 0.23 | 1.71 | v100b |
 | LDResCP12k_s33 | final | 96.62 | 93.03 | 2.79 | 89.79 | 84.68 | 87.88 | 9.86 | 0.29 | 2.03 | v100b |
+| LDResCP12k_s44 | final | 96.45 | 92.94 | 3.07 | 90.83 | 86.90 | 88.58 | 8.86 | 0.18 | 1.58 | v100b |
 | DEPTH_s11 | final | 95.22 | 89.42 | 6.62 | 86.62 | 80.91 | 74.61 | 23.42 | 0.38 | 2.11 | v100b |
 | DEPTH_s22 | final | 95.08 | 89.39 | 6.70 | 85.30 | 80.17 | 71.38 | 27.16 | 0.25 | 2.36 | v100b |
 | DepthB_s22 | final | 95.33 | 89.41 | 7.44 | 87.39 | 82.12 | 75.44 | 23.35 | 0.25 | 2.00 | v100b |
@@ -220,6 +225,9 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDepthResCP | LDepthRes | s44 | +1.77 | +2.45 | -4.99 |
 | LDepthResRGB30 | LDepthRes | s22 | -0.05 | -0.43 | +0.34 |
 | ACP | A | s11 | -1.02 | -1.23 | +1.66 |
+| ACP | A | s22 | -0.87 | -0.15 | -4.02 |
+| ACP | A | s33 | +0.72 | +0.08 | -4.25 |
+| ACP | A | s44 | -0.27 | -0.55 | -4.13 |
 | LCP | LOCAL | s11 | +0.43 | +1.55 | -2.53 |
 | LCP | LOCAL | s22 | +0.98 | +1.60 | -2.86 |
 | LCP | LOCAL | s33 | +2.33 | +4.08 | -6.86 |
@@ -244,7 +252,9 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | FusedResCP | LDResCP | s33 | -0.44 | -0.60 | +0.23 |
 | FusedResCP | LDResCP | s44 | +0.43 | +0.41 | -0.29 |
 | LDResCP12k | LDResCP | s11 | -0.49 | -1.08 | -1.12 |
+| LDResCP12k | LDResCP | s22 | +0.98 | +1.57 | -3.58 |
 | LDResCP12k | LDResCP | s33 | +0.04 | -1.26 | -3.29 |
+| LDResCP12k | LDResCP | s44 | +0.93 | +0.97 | -4.36 |
 | DEPTH | A | s11 | +4.46 | +8.01 | +1.81 |
 | DEPTH | A | s22 | +4.09 | +8.37 | +2.19 |
 | DepthB | DEPTH | s22 | +2.08 | +1.95 | -3.81 |
