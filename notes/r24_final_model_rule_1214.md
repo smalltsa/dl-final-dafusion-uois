@@ -20,7 +20,7 @@ OCID-dev only: OF / BF = ocid_dev.json, merge = merge_ocid_dev summary `ocid_dev
 - Reported next to LDResCP_s44 whatever the direction. No retry, no other seed, no switching back based on sealed scores.
 - The talk says: the final model was chosen on OCID-dev after R15; LDResCP's sealed scores were already known; one training seed on sealed.
 
-## r24 amendment 1 (12/15 ~00:10 Taipei, owner decision)
+## r24 amendment 1 (12/14 ~23:20 Taipei, owner decision)
 - Final model = **LDResCP12k**, chosen by the owner as the best OCID-dev result: d2 merge lower than LDResCP on 4/4 seeds
   (14.30/13.03/9.86/8.86 vs 15.43/16.61/13.16/13.22, mean -3.09 pp), mean dOF +0.37, mean dBF +0.05 (per seed -1.08/+1.57/-1.26/+0.97).
 - Disclosure: LDResCP12k dev results for all four seeds existed since 12/12 07:07, before r24 was written (12/14). r24 was not blind to them.
