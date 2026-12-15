@@ -1,95 +1,69 @@
-# STATUS — snapshot 2026-12-12 08:00 (Taipei)
+# STATUS — snapshot 2026-12-15 21:00 (Taipei)
 
-Update this file whenever the state changes. Numbers: `RESULTS.md` (93 runs). Queue files in `uois/queue/` are snapshots of the live ones.
+Update this file whenever the state changes. Numbers: `RESULTS.md` (128 runs). Queue files in `uois/queue/` are snapshots of the live ones.
 
 ## Now
 
-- **Final model chosen: LDResCP** (R15 rule, applied 12/09 16:50). It does not change any more.
-- **R15 sealed panel: DONE** 12/10 15:29, 15/15 cells valid on the first try, integrity check passed. The scores are with the owner and are
-  **not in this repo** until the owner decides.
+- **Final model for the talk: LDResCP12k** (LDResCP recipe, 12k instead of 20k iterations). Owner decision of 12/14, `notes/r24_final_model_rule_1214.md`
+  (amendment 1). It is an exploratory re-selection on OCID-dev: the 12k dev results were already known when the r24 rule was written (disclosed there).
+  **LDResCP (20k) stays the original pre-registered R15 winner** and keeps its sealed panel.
 - **Presentation: Mon 12/21**, 15 min + 5 min Q&A.
-- r17 and r18 are finished (last dev result 12/12 07:07, results below). Both workers now run the 60k runs (r19). All exploratory, dev only.
+- **Latest training start on the card: Thu 12/17 18:00** (`queue/train_cutoff.txt`). After that only evaluation and the report.
+- Running now (both exploratory, dev only): **r26 = A12k** (baseline at the 12k schedule; s11 / s22 / s44 trained, s33 training, OCID-dev scores pending)
+  and **r23** (independent seeds s77 / s88 of existing configs, descriptive only, loses its tail to the cutoff).
+- Sealed: the one-shot evaluation of LDResCP12k_s44 (r24) has **not** run yet. Runner `uois/scripts/sealed_r24.sh` is prepared and dry-run on dev images;
+  it starts only after the owner's go. Sealed scores are not in this repo.
 
-## r18 results (finished 12/12 07:07; OCID-dev, 4 seeds, same-seed differences)
+## Results since 12/12 (OCID-dev, same-seed differences, percentage points)
 
-| comparison | ΔOF | ΔBF | Δmerge | 4-seed means (OF / BF / merge) |
-|---|---|---|---|---|
-| ACP − A (copy-paste on the baseline) | -0.36 (up 1/4) | -0.46 (up 1/4) | -2.69 (lower 3/4) | 80.41 / 71.12 / 23.05 vs 80.76 / 71.57 / 25.74 |
-| LCP − LOCAL (copy-paste with local fusion, for comparison) | +1.44 (up 4/4) | +2.53 (up 4/4) | -4.59 (lower 4/4) | 86.21 / 81.11 / 19.32 vs 84.77 / 78.58 / 23.91 |
-| LDResCP12k − LDResCP (12k instead of 20k iterations) | +0.36 (up 3/4) | +0.05 (up 2/4) | -3.09 (lower 4/4) | 89.56 / 85.08 / 11.51 vs 89.19 / 85.03 / 14.60 |
+| comparison | seeds | ΔOF | ΔBF | Δmerge | means (OF / BF / merge) |
+|---|---|---|---|---|---|
+| LDResCP12k − LDResCP (12k vs 20k) | 4 | +0.36 (up 3/4) | +0.05 (up 2/4) | -3.09 (lower 4/4) | 89.56 / 85.08 / 11.51 vs 89.19 / 85.03 / 14.60 |
+| LDResCP12k − A (final model vs baseline, different schedules) | 4 | +8.79 (up 4/4) | +13.50 (up 4/4) | -14.23 (lower 4/4) | 89.56 / 85.08 / 11.51 vs 80.76 / 71.57 / 25.74 |
+| LDResCP − A (both 20k) | 4 | +8.43 (up 4/4) | +13.45 (up 4/4) | -11.14 (lower 4/4) | 89.19 / 85.03 / 14.60 vs 80.76 / 71.57 / 25.74 |
+| A60k − A (r19 / r20) | 4 | -0.77 (up 0/4) | -0.18 (up 3/4) | +4.44 (lower 0/4) | 79.99 / 71.40 / 30.18 vs 80.76 / 71.57 / 25.74 |
+| LDResCP60k − LDResCP (r19 / r20) | 4 | -2.01 (up 1/4) | -2.26 (up 1/4) | +5.11 (lower 1/4) | 87.18 / 82.77 / 19.71 vs 89.19 / 85.03 / 14.60 |
+| LDRes60k − LDRes (r20) | 3 (s11 pending) | -0.32 (up 0/3) | -0.53 (up 0/3) | +1.59 (lower 0/3) | 86.88 / 82.34 / 20.95 vs 87.20 / 82.87 / 19.36 |
+| ACP60k − ACP (r20) | 3 (s11 pending) | +1.53 (up 3/3) | +2.31 (up 3/3) | +1.40 (lower 1/3) | 81.70 / 73.25 / 24.38 vs 80.16 / 70.93 / 22.98 |
+| HoleMix − LDResCP (r22) | 4 | -0.25 (up 1/4) | -0.43 (up 0/4) | +0.72 (lower 0/4) | 88.95 / 84.60 / 15.33 vs 89.19 / 85.03 / 14.60 |
+| PairSep − LDResCP (r22) | 4 | +0.22 (up 2/4) | +0.30 (up 2/4) | -0.84 (lower 2/4) | 89.41 / 85.33 / 13.76 vs 89.19 / 85.03 / 14.60 |
+| ValidGate − LDResCP (r22) | 4 | +0.26 (up 3/4) | +0.18 (up 3/4) | -0.46 (lower 3/4) | 89.45 / 85.21 / 14.14 vs 89.19 / 85.03 / 14.60 |
+| UA − A (r25: A trained on UOAIS-Sim) | 2 (s11, s22) | -0.32 (up 1/2) | +3.57 (up 2/2) | -15.44 (lower 2/2) | 81.36 / 75.91 / 7.85 vs 81.69 / 72.35 / 23.29 |
 
-- r18 rule (`notes/codex_r18_schedule_1211.md`, point 4): ACP did **not** raise OF/BF and lower merge on all four seeds, so the copy-paste
-  finding is **not** extended to baseline A. On A, copy-paste lowers merging on 3/4 seeds but OF/BF go down on 3/4.
-  The 16/16 claim stays for the four local-fusion variants. Wording for the talk: copy-paste helps together with the new fusion.
-- The 12k schedule merges less on every seed, OF/BF are mixed and TOD-val OF is lower on all four (mean -0.73). Exploratory: the final model stays the 20k LDResCP chosen by R15.
+- **Training longer does not close the gap to the paper.** At 60k the baseline does not gain Overlap F on any seed and merges more on every seed; the
+  LDResCP recipe also gets worse on 3/4 seeds. Together with the 12k result (merge lower on 4/4), shorter schedules merge less on real images in this
+  setup. Whether that is specific to our changes is what r26 (A12k) measures: the headline gain is quoted at the same schedule (LDResCP12k vs A12k)
+  next to the 20k pair, never LDResCP12k vs A (20k) alone (`DAF_LOG.md` r26).
+- **r22 (three more changes on LDResCP)**: none lowers merge on all four seeds. HoleMix raises it on 4/4. PairSep and ValidGate are inside the seed
+  noise. All three stay in the attempts table with every cell reported.
+- **r25 (the paper's training set)**: the baseline trained on UOAIS-Sim reaches the same Overlap F as the TOD baseline (81.36 vs 81.69, higher on one
+  seed of two), so the r25 Q1 statement "the training data explains most of the gap to the paper" is **not** supported
+  (`notes/r25_uoais_sim_1214.md`). Its low merge rate comes with heavy over-segmentation (12.4 predicted objects per image for 7.7 real ones,
+  overseg 3.4-4.1 %, missed 1.0-1.9 %), so it is not a better model. ULDResCP (Q2) is trained, OCID-dev scores pending.
+- r27 (modality ablation of the final model) and r28 (rank-one weight edit against merging, negative result): exploratory, written up in `DAF_LOG.md`.
 
-## r20 / r21: teammates' cards (Sat 12/12 to Mon 12/14)
+## r20 / r21: teammates' cards
 
-Four teammates run a fixed package on their own V100 32 GB and score their runs with the same evaluator on TOD-val / OCID-dev. Rules fixed before any result: `DAF_LOG.md` r20, r21.
-Goal: scores by Mon 12/14 08:00. Each unit is reported on its own branch `r20-unitN` (`uois/results/r20_teammates/unitN/`), then a PR.
-
-| card | units in order |
-|---|---|
-| 1 | 1: A60k_s33, LDResCP60k_s33 -> 3: ACP60k_s33, LDRes60k_s33 |
-| 2 | 2: A60k_s44, LDResCP60k_s44 -> 6: ACP60k_s44, LDRes60k_s44 |
-| 3 | 4: ACP60k_s11, LDRes60k_s11 -> 7: RGB_s33, DEPTH_s33 -> 8: RGB_s22, NODS_s22 -> (9: A_s55, LDResCP_s55) |
-| 4 | 5: ACP60k_s22, LDRes60k_s22 -> 10: RGB_s44, DEPTH_s44 -> 11: NODS_s33, NODS_s44 -> (12: A_s66, LDResCP_s66) |
+Four teammates ran a fixed package on their own V100 32 GB and scored the runs with the same evaluator. Units 1-8 and 10-12 are merged
+(`uois/results/r20_teammates/unitN/`); unit 9 is not in yet. The returned checkpoints are re-scored on our card; those are the numbers in `RESULTS.md`.
+Rules fixed before any result: `DAF_LOG.md` r20, r21.
 
 ## r19-pp: the authors' OCID post-processing on our checkpoints (done 12/11 19:13)
 
 OCID-dev, 4-seed means, OF / BF / merge. Our protocol: A 80.77 / 71.58 / 25.74, LDResCP 89.19 / 85.03 / 14.61. Authors' recipe: A 81.73 / 74.01 / 24.13,
 LDResCP 89.47 / 86.64 / 14.56. LDResCP leads on every seed under both. Exploratory: the authors tuned that recipe for OCID, so the main tables keep our protocol.
 
-## r19: 60k-iteration control (queued 12/11, starts after r18)
-
-Does LDResCP's lead over A survive 3x training? w1: A60k_s11 -> LDResCP60k_s22, w2: LDResCP60k_s11 -> A60k_s22, ~16 h each, expected end ~Sun 12/13 afternoon + evals (~1 h).
-Latest training start is now **Sun 12/13 06:00** (this replaces the Sat 16:30 below). The reading rule was fixed before any result: `DAF_LOG.md` r19.
-Seeds 33 / 44 come from teammates (r20 above).
-Plan and the comparison with UCN / MSMFormer on the same dev images: `notes/codex_r19_long_training_1211.md`.
-
 ## GPU card (PAIRLab V100 32 GB, "v100b"; available to ~12/21)
 
-Two training workers share the card, ~5 h 19 min per 20k run (~3 h 10 for 12k), then automatic dev evaluation (~1 h).
+Two training workers share the card, ~5 h 19 min per 20k run (~4 h for 12k while sharing), then automatic dev evaluation. The evaluator scores
+TOD-val for every finished run first and OCID-dev afterwards, so OCID-dev numbers lag by several hours when many runs finish together.
 
-| worker | running now | waiting |
+| worker | running at 21:00 | waiting |
 |---|---|---|
-| w1 (`queue/runs_v100b.txt`) | A60k_s11 (started 12/12 06:03, ~Sat 22:40) | LDResCP60k_s22 |
-| w2 (`queue/runs_v100b_w2.txt`) | LDResCP60k_s11 (started 12/12 03:49, ~Sat 20:00) | A60k_s22 |
+| w1 (`queue/runs_v100b.txt`) | A12k_s33 (started 12/15 18:21) | r23 seed 77: LDepthResCP, LDResCP, LDCP, LDRes, LDepthRes, LD, LOCAL, LCP, FusedResCP, ... |
+| w2 (`queue/runs_v100b_w2.txt`) | LDepthResCP_s88 (started 12/15 19:19) | r23 seed 88, same order from LDResCP |
 
-Two 60k runs share the card, so each takes ~16-19 h. Latest training start on this card: **Sun 12/13 06:00** (`queue/train_cutoff.txt`).
-Plans: `notes/codex_r17_schedule_1210.md`, `notes/codex_r18_schedule_1211.md`, both pre-registered in `DAF_LOG.md`.
-
-## New dev results since 12/09 (OCID-dev OF / BF / merge, same-seed difference to the parent in brackets)
-
-| run | OF | BF | merge | parent |
-|---|---|---|---|---|
-| LDResCP_s22 | 88.15 | 83.41 | 16.61 | LDRes (+1.13 / +1.06 / -3.33) |
-| LDRes_s22 | 87.02 | 82.35 | 19.94 | LD (+0.51 / +1.43 / -1.12) |
-| LDepthResCP_s22 | 88.10 | 83.96 | 16.95 | LDepthRes (+0.06 / +0.26 / -0.36) |
-| LDepthResCP_s33 | 88.87 | 84.52 | 16.13 | LDepthRes (+1.32 / +1.55 / -3.28) |
-| LDepthResCP_s44 | 89.81 | 86.11 | 12.76 | LDepthRes (+1.77 / +2.45 / -4.99) |
-| LCP_s44 | 86.61 | 81.22 | 18.74 | LOCAL (+2.01 / +2.89 / -6.13) |
-| LDRes12k_s33 | 87.70 | 83.15 | 15.16 | LDRes (+0.17 / -0.18 / -3.12) |
-| LDRes12k_s11 | 89.63 | 85.22 | 13.05 | LDRes (+1.46 / +1.03 / -3.41) |
-| LDRes12k_s44 | 86.52 | 81.50 | 19.50 | LDRes (-0.53 / -1.43 / -0.34) |
-| LDepthResCP_s11 (`model_0014999`) | 89.03 | 84.39 | 14.51 | LDepthRes (+1.17 / +0.65 / -3.12) |
-| LCP_s11 | 86.35 | 81.34 | 19.12 | LOCAL (+0.43 / +1.55 / -2.53) |
-| LCP_s33 | 85.66 | 80.77 | 20.55 | LOCAL (+2.33 / +4.08 / -6.86) |
-| LDRes12k_s22 | 87.82 | 82.73 | 16.57 | LDRes (+0.79 / +0.39 / -3.37) |
-| FusedResCP_s11 | 88.07 | 83.22 | 16.80 | LDResCP (-0.89 / -1.62 / +1.37) |
-| FusedResCP_s22 | 87.86 | 83.08 | 17.06 | LDResCP (-0.30 / -0.33 / +0.46) |
-| FusedResCP_s33 | 89.32 | 85.34 | 13.39 | LDResCP (-0.44 / -0.60 / +0.23) |
-| FusedResCP_s44 | 90.34 | 86.33 | 12.93 | LDResCP (+0.43 / +0.41 / -0.29) |
-| LDResCP12k_s11 | 88.47 | 83.76 | 14.30 | LDResCP (-0.49 / -1.08 / -1.12) |
-| LDResCP12k_s33 | 89.79 | 84.68 | 9.86 | LDResCP (+0.04 / -1.26 / -3.29) |
-| ACP_s11 (`model_0014999`) | 81.14 | 71.66 | 23.27 | A (-1.02 / -1.23 / +1.66) |
-| ACP_s22 | 80.35 | 71.65 | 20.95 | A (-0.87 / -0.15 / -4.02) |
-| ACP_s33 | 80.06 | 70.36 | 25.29 | A (+0.72 / +0.08 / -4.25) |
-| ACP_s44 | 80.08 | 70.78 | 22.70 | A (-0.27 / -0.55 / -4.13) |
-| LDResCP12k_s22 | 89.13 | 84.98 | 13.03 | LDResCP (+0.98 / +1.57 / -3.58) |
-| LDResCP12k_s44 | 90.83 | 86.90 | 8.86 | LDResCP (+0.93 / +0.97 / -4.36) |
-
-These came after the R15 rule was applied, so they do not change the winner or its seats.
+Lines that have not started by Thu 12/17 18:00 are dropped by the deadline guard.
 
 ## R15 sealed panel (one shot, finished 12/10 15:29)
 
@@ -102,7 +76,15 @@ These came after the R15 rule was applied, so they do not change the winner or i
 - Sealed results are not committed to this repo before the owner decides.
 - The earlier frozen panel (12/05, B / LOCAL / C ...) stays closed.
 
+## r24 sealed evaluation of the final model (prepared, not run)
+
+- One seat: LDResCP12k_s44, `model_final`, once on OCID-sealed, OSD and TOD-test-300 with the R15 evaluator, merge metric and data digests.
+- Reported next to LDResCP_s44 (R15) and the post-hoc A_s44, whatever the direction. No retry, no other seed, no switching back.
+- The code differs from the 12/10 tree only by four default-off switches; dev parity was checked (`DAF_LOG.md`, r24 sealed prep).
+
 ## Open TODOs
 
-- Report + slides (presentation Mon 12/21): attempt history from `DAF_LOG.md`, dev tables from `RESULTS.md`, the one-seed sealed panel.
-  Owner and file locations to be agreed by the team.
+- A12k OCID-dev results -> apply the r26 reading rule, add the same-schedule comparison to the slides.
+- Owner's go for the r24 sealed evaluation (the runner gives up on Fri 12/18 14:00).
+- Slides: failure-reason statistics (two raters, 60 pairs), sealed slide for the 12k model, attempts table with the r22 / r25 / r26 rows.
+- Unit 9 from the teammates; `LDRes60k_s11` and `ACP60k_s11` OCID-dev scores (waiting in the evaluator).

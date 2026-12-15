@@ -65,6 +65,16 @@ VARIANTS = {
     "HOLE": ("A", "A without the depth-hole augmentation pattern"),
     "IMP90": ("A", "A with Mask2Former importance-sample ratio 0.9"),
     "DROPD": ("A", "A + depth modality dropout 0.15"),
+    "A12k": ("A", "A with 12k instead of 20k iterations (r26 control for LDResCP12k; selection ckpt model_0008999)"),
+    "A60k": ("A", "A with 60k instead of 20k iterations (r19 / r20: is the baseline only under-trained?)"),
+    "ACP60k": ("ACP", "ACP with 60k iterations (r20, teammates' cards)"),
+    "LDRes60k": ("LDRes", "LDRes with 60k iterations (r20, teammates' cards)"),
+    "LDResCP60k": ("LDResCP", "LDResCP with 60k iterations (r19 / r20)"),
+    "HoleMix": ("LDResCP", "LDResCP + mixed depth-hole augmentation (INPUT.DEPTH_HOLE_MIX, r22)"),
+    "PairSep": ("LDResCP", "LDResCP + pair-separation loss on adjacent GT objects (MODEL.DAFUSION.PAIR_SEP_WEIGHT, r22)"),
+    "ValidGate": ("LDResCP", "LDResCP + validity-gated depth residual in the fusion (MODEL.DAFUSION.VALID_GATE, r22)"),
+    "UA": ("A", "A trained on UOAIS-Sim, the paper's training set, instead of TOD (r25; TOD-val is out of domain for this run)"),
+    "ULDResCP": ("LDResCP", "LDResCP trained on UOAIS-Sim instead of TOD (r25; TOD-val is out of domain for this run)"),
 }
 
 # R15 (uois/results/R15_RULE.md): candidate list order is the last tie-break.
@@ -231,7 +241,7 @@ def main():
          "- Checkpoint per run (`*_SELECTED.txt`): the 3/4 checkpoint (`0014999` for 20k runs) vs `final`, higher TOD-val Overlap F wins, "
          "a tie goes to the earlier one.",
          "- Standard runs: 20k iterations, batch 2, base lr 1e-4 cosine, warmup 1,000, AMP, checkpoint every 2,500 "
-         "(set by `uois/scripts/daf_worker.sh`). Exceptions: LCycle (7.5k iterations), LDRes12k / LDResCP12k (12k, checkpoint every 3,000).",
+         "(set by `uois/scripts/daf_worker.sh`). Exceptions: LCycle (7.5k iterations), A12k / LDRes12k / LDResCP12k (12k, checkpoint every 3,000), the *60k variants (60k iterations).",
          "- Eval protocol (all runs): score > 0.50, no plane rejection, no test-time augmentation.",
          "- Seeds s11 / s22 / s33 / s44 are training seeds. Seed-to-seed spread is large (A alone: OCID-dev merge "
          "21.6 / 25.0 / 29.5 / 26.8 at s11 / s22 / s33 / s44), so compare runs **with the same seed**. Single-seed variants are screens.", ""]

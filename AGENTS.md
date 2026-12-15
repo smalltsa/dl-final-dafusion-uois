@@ -92,13 +92,15 @@ push and PR (`.github/workflows/public-check.yml`); enable the same check before
 - 12k instead of 20k iterations, 4 seeds each (s11 / s22 / s33 / s44). LDRes12k−LDRes: merge −3.41 / −3.37 / −3.12 / −0.34, OF +1.46 / +0.79 / +0.17 / −0.53,
   BF +1.03 / +0.39 / −0.19 / −1.42, TOD-val OF −0.35..−0.58. LDResCP12k−LDResCP: merge −1.12 / −3.58 / −3.29 / −4.36 (mean −3.09),
   OF −0.49 / +0.98 / +0.04 / +0.93, BF −1.08 / +1.57 / −1.26 / +0.97, TOD-val OF −0.61..−0.78. So 40 % less training lowers merge on 8/8 pairs,
-  OF / BF move both ways and synthetic TOD-val is always a little worse. Exploratory; the final model stays the 20k LDResCP.
+  OF / BF move both ways and synthetic TOD-val is always a little worse. Exploratory. Update 12/14: the owner chose LDResCP12k as the
+  final model for the talk (r24 amendment 1); the 20k LDResCP stays the pre-registered R15 winner.
 - Depth-only input (DEPTH−A, s11 / s22): OCID-dev OF +4.46 / +4.09 but merge +1.81 / +2.19, and worse on TOD-val.
   Our interpretation (not tested): the depth branch transfers better from synthetic to real, but without RGB more touching objects are merged.
 - Copy-paste on the original architecture (ACP − A, r18, 4 seeds): merge +1.66 / −4.02 / −4.25 / −4.13 (mean −2.69), but OF −1.02 / −0.87 / +0.72 / −0.27,
   BF −1.23 / −0.15 / +0.08 / −0.55. By the r18 rule the 16/16 above is **not** extended to A: copy-paste helps OF/BF only together with the
   same-position fusion; on A it only lowers merging.
-- Final model choice: R15 rule (section 6). Current standings are computed in `RESULTS.md`.
+- Final model choice: R15 rule (section 6) picked LDResCP; the talk presents LDResCP12k, an exploratory re-selection on OCID-dev
+  (`notes/r24_final_model_rule_1214.md`, see `STATUS.md`). Current standings are computed in `RESULTS.md`.
 
 ## 6. Rules every agent must follow
 
