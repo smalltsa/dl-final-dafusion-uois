@@ -75,6 +75,8 @@ VARIANTS = {
     "ValidGate": ("LDResCP", "LDResCP + validity-gated depth residual in the fusion (MODEL.DAFUSION.VALID_GATE, r22)"),
     "UA": ("A", "A trained on UOAIS-Sim, the paper's training set, instead of TOD (r25; TOD-val is out of domain for this run)"),
     "ULDResCP": ("LDResCP", "LDResCP trained on UOAIS-Sim instead of TOD (r25; TOD-val is out of domain for this run)"),
+    "SA12k": ("A12k", "A12k with dual Swin-S instead of Swin-T backbones (r29 supplement)"),
+    "SLDResCP12k": ("LDResCP12k", "LDResCP12k with dual Swin-S instead of Swin-T backbones (r29 supplement)"),
 }
 
 # R15 (uois/results/R15_RULE.md): candidate list order is the last tie-break.
@@ -241,7 +243,7 @@ def main():
          "- Checkpoint per run (`*_SELECTED.txt`): the 3/4 checkpoint (`0014999` for 20k runs) vs `final`, higher TOD-val Overlap F wins, "
          "a tie goes to the earlier one.",
          "- Standard runs: 20k iterations, batch 2, base lr 1e-4 cosine, warmup 1,000, AMP, checkpoint every 2,500 "
-         "(set by `uois/scripts/daf_worker.sh`). Exceptions: LCycle (7.5k iterations), A12k / LDRes12k / LDResCP12k (12k, checkpoint every 3,000), the *60k variants (60k iterations).",
+         "(set by `uois/scripts/daf_worker.sh`). Exceptions: LCycle (7.5k iterations), A12k / LDRes12k / LDResCP12k / SA12k / SLDResCP12k (12k, checkpoint every 3,000), the *60k variants (60k iterations).",
          "- Eval protocol (all runs): score > 0.50, no plane rejection, no test-time augmentation.",
          "- Seeds s11 / s22 / s33 / s44 are training seeds. Seed-to-seed spread is large (A alone: OCID-dev merge "
          "21.6 / 25.0 / 29.5 / 26.8 at s11 / s22 / s33 / s44), so compare runs **with the same seed**. Single-seed variants are screens.", ""]

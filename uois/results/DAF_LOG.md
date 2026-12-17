@@ -337,6 +337,16 @@
   mean BF each hold or improve, and mean missed rises by <= 0.25 points. BehindPlane: fewer masks with >= 90 % GT-background pixels on all four seeds under the same safeguards.
   Every r22 attempt goes into the attempts table whatever the result. The 60 failure labels (12/16) are used descriptively only.
 
+## r23 (12/14, owner approved): independent-seed replication s77 (w1) / s88 (w2), exploratory, dev-only
+- Runs per seed: LDepthResCP, LDResCP, LDCP, LDRes, LDepthRes, LD, LOCAL, LCP, FusedResCP; overflow LRGB50, LCP80. Flags copied from existing queue lines; only name and seed change.
+  Training starts no later than 2026-12-17 18:00 (deadline_guard drops unstarted lines). If time runs short, drop from the tail (LCP80 -> LRGB50 -> FusedResCP -> LCP); never by results.
+- Same seed, same budget. Checkpoint rule unchanged (TOD-val OF picks 15k vs final, tie -> 15k). OCID-dev unrounded.
+- Report s11-s44 and s77/s88 separately: OF, BF, P75, d2 merge, missed, overseg, direction and count of improving pairs.
+- Boundary head (LDResCP - LDepthResCP): only if both new pairs lower merge with mean OF and BF not lower may we say "two new seeds support the boundary head"; the original 2-good-2-bad stays on the slide.
+- Depth base and copy-paste claims: keep the original 8/8 and 16/16 with their denominators; list the new pairs next to them; any counter-example narrows the claim.
+- Merge down with missed/overseg up is reported as a trade-off. r23 changes no r22 verdict, threshold or the 30 s slide rule; failures, missing and reversed results are all recorded.
+- Storage: runs train in /opt/uoisl/runs_r23 (symlinked from runs/daf); keep_r23.sh copies config/log/metrics + model-only 15k/final to runs/daf_r23_keep.
+
 ## r24 (12/14 ~11:55 Taipei) - final-model re-selection rule. EXPLORATORY deviation from r22, written BEFORE PairSep_s33/s44 and ValidGate_s22/s33/s44 dev results exist
 - Owner approved 12/14. Full text: notes/r24_final_model_rule_1214.md (copied below).
   "present the best model". EXPLORATORY rule, logged before the remaining results exist.
@@ -397,3 +407,124 @@
   - Failure rules: a missing pair -> no success claim for that question. NaN or a loader / unit error -> stop that run, no resume; only an infrastructure interruption may resume once.
   - r25 is an owner-approved exception to "train on TOD train only" (AGENTS.md rule 3): UOAIS-Sim is synthetic, shares no images with OCID / OSD / TOD-test, and no r25 result is used for any choice.
   - Smoke test runs both loader paths: UA (RLE annotations, no copy-paste) and ULDResCP (bitmask path with copy-paste).
+
+## r26 (12/14 ~23:20 Taipei, owner approved) - A12k: baseline at the 12k schedule. EXPLORATORY control, dev only, written before any A12k run exists
+- Why: LDResCP12k qualified under r24 on 12/14 (merge lower 4/4 vs LDResCP, mean dmerge -3.09, dOF +0.37, dBF +0.05). Longer training raised merge for A (60k ~27 % vs 20k ~21-22 %),
+  so "our change helps" must be separated from "shorter training helps". A12k = A recipe, same flags as A60k except SOLVER.MAX_ITER 12000 (cosine over 12k, warmup 1000), seeds s11/s33 (w1), s22/s44 (w2).
+- Checkpoint rule as for LDResCP12k: TOD-val OF picks model_0008999 vs model_final, tie -> earlier. OCID-dev, merge = ocid_dev|stage0|d2, unrounded, every cell reported.
+- Reading:
+  (a) Change at 12k: LDResCP12k - A12k per seed. Say "the change still helps at the 12k schedule" only if merge is lower on all 4 seeds and mean dOF >= 0 and mean dBF >= 0.
+  (b) Schedule effect on the baseline: A12k - A (20k) per seed, reported as measured.
+  (c) The headline gain vs baseline is quoted at the SAME schedule (LDResCP12k vs A12k) next to the 20k pair (LDResCP vs A); never LDResCP12k vs A(20k) alone.
+- r26 does not change the r24 decision, any r22 verdict or any sealed result. No sealed / OSD / TOD-test eval of A12k.
+- Queue: inserted after r25 (ULDResCP_s11 / ULDResCP_s22), before r23; r23 loses its tail to the 12/17 18:00 guard per its own rule. Missing seeds -> no claim for (a).
+- Storage: /opt/uoisl/runs_r26 symlinked from runs/daf; keep_r26.sh copies model-only 8999/final + config/log/metrics to runs/daf_r26_keep.
+
+## r24 amendment 1 (12/14 ~23:20 Taipei, owner decision)
+- Final model = **LDResCP12k**, chosen by the owner as the best OCID-dev result: d2 merge lower than LDResCP on 4/4 seeds
+  (14.30/13.03/9.86/8.86 vs 15.43/16.61/13.16/13.22, mean -3.09 pp), mean dOF +0.37, mean dBF +0.05 (per seed -1.08/+1.57/-1.26/+0.97).
+- Disclosure: LDResCP12k dev results for all four seeds existed since 12/12 07:07, before r24 was written (12/14). r24 was not blind to them.
+- The wait for ValidGate_s33/s44 is dropped; ValidGate and PairSep stay in the attempts table with every cell reported.
+- Sealed: LDResCP12k_s44, its TOD-val-selected checkpoint (model_final), evaluated ONCE on OCID-sealed, OSD and TOD-test-300 with the R15 evaluator, merge metric and data digests.
+  Reported next to LDResCP_s44 (R15) and the post-hoc A_s44 whatever the direction. No retry, no other seed, no switching back based on sealed scores.
+  A separate runner is needed (sealed_r15.sh pins the 12/10 model-code digest); it is smoke-tested on OCID-dev first and its code diff vs 12/10 is recorded here before the sealed run.
+- Same-schedule comparison: the headline gain over the baseline is quoted LDResCP12k vs A12k (r26) next to LDResCP vs A at 20k.
+- r24 sealed prep (12/14 23:40): scripts/sealed_r24.sh = sealed_r15.sh with one seat (LDResCP12k_s44 model_final md5 5a83fcd6, config d09f08ec), folder sealed_r24, dates (give up 12/18 14:00), model-code pin 3cde9fe8.
+  Code since 12/10: the 12/10 tree was rebuilt exactly (a245e30a) and diffed -> results/code_diff_1210_to_r24.diff = 4 default-off switches (HoleMix, PairSep, ValidGate, TRAIN_DEPTH_SCALE).
+  Dev parity: LDResCP12k_s44 re-evaluated on OCID-dev with the current code = identical eval JSON (only the runtime field differs) and identical merge summary (tmp/parity_r24).
+  check: CHECK_OK. Dry run (test mode, the seat itself on 3 DEV images per set): 2/2 cells valid. The sealed run is launched only after the owner OK.
+
+## r27 (12/15 ~00:10 Taipei, owner asked to try the HW4 weight-space idea) - EXPLORATORY probe, dev only, no training, written before any result
+- Weight check (CPU, done before this entry): fusion dc.out_proj (1x1, 2C->C) of LOCAL_s44 vs LDResCP12k_s44 has cosine 0.995-0.998 per stage, 0.8-2 % of entries beyond the init bound,
+  i.e. the mixing projection stays near its (seed-shared) random init. Near-init does NOT mean unused (random mixing still carries information), so test behaviour:
+- LDResCP12k_s44 model_final on OCID-dev: (a) RGB blanked, (b) depth blanked (DAFUSION_ABLATE_MODALITY), (c) every dc.out_proj zeroed (fusion = norm(depth stream)).
+  Report OF / BF / d2 merge vs the intact model (90.83 / 86.90 / 8.86 for s44 12k; 89.90 was a typo = LDResCP_s44 20k). One seed, one checkpoint, descriptive only; no model, rule or sealed result depends on it.
+- Script scripts/r27_probe.sh, outputs tmp/r27.
+### r27 result (12/15 01:05; LDResCP12k_s44 model_final, OCID-dev 748, OF / BF / d2 merge / missed / overseg, %)
+| probe | OF | BF | merge | missed | overseg |
+|---|---|---|---|---|---|
+| intact (stored) | 90.83 | 86.90 | 8.86 | | |
+| RGB blanked (per-image mean) | 2.58 | 2.53 | 0.69 | 98.24 | 0.00 |
+| depth blanked (per-image mean) | 75.66 | 64.17 | 29.23 | 3.33 | 3.92 |
+| all dc.out_proj zeroed | 82.64 | 75.28 | 27.54 | 2.30 | 2.14 |
+- Near-init fusion weights are NOT unused: removing the RGB->fused mixing triples merge. Blanking RGB removes almost all detections although the out_proj-zeroed model still detects
+  (missed 2.3 %) -> RGB must also enter outside dc.out_proj (not yet located; e.g. a non-fused feature level or the depth branch). One seed, descriptive only.
+
+## r28 (12/15 ~01:30 Taipei, owner approved; planned by Codex as lead, Claude runs) - HW4-style rank-one weight edit against MERGE. EXPLORATORY, written before any r28 result
+- Plan: _raw/r28_card_code/codex_plan_1215.md (local repo, gitignored). Model frozen: LDResCP12k_s44 model_final. OCID-dev split by scene_group into half A (estimate) / half B (measure), 14/14 groups, fixed sha256 order.
+- Hidden state: input of sem_seg_head.predictor.transformer_ffn_layers.{8,5}.norm (residual after the last / an earlier FFN). Edit: transformer_ffn_layers.L.linear2.weight,
+  top-64 columns by |u.W|, W[:,J] -= alpha u (u.W[:,J]), bias untouched. u = mean(merge queries) - mean(clean queries) on half A (labels from merge_metric rules, d2).
+- Reading rule (verbatim from the plan): Exploratory OCID-dev only, frozen LDResCP12k_s44 final. Estimate directions on scene half A only. On B compare intact, L8 k64 alpha={0.5,1,2,4},
+  one same-column random edit (seed 2801), and L5 with its own direction. Match both controls to L8 alpha=1 in relative Frobenius norm. Only L8 alpha=1 is primary.
+  Require dmerge <= -0.50 pp, dOF and dBF >= -0.20 pp each, dmissed and doverseg <= +0.10 pp each, and M->S greater than both S->M and M->U in count.
+  M/S/U denote merged, separately covered, or lacking majority coverage for either object. Require lower merge than random for directional evidence and lower than L5 for a
+  late-layer advantage. Report all outcomes and missing runs. No tuning on B or changes to the final model or sealed evaluation.
+- Stop on non-finite values, index errors, split leakage, or if the intact A+B run does not reproduce the stored dev counts (720 non-empty, 5,557 GT, 465 merged / 5,251 adjacent pairs).
+### r28 result (12/15 02:05; script heads/r28_edit.py by Codex, run unchanged; outputs tmp/r28, report.md)
+- Half B (374 imgs, 2,730 adjacent pairs), intact OF 90.74 / BF 86.34 / merge 10.73. main1 (L8, alpha 1, rho 5.46 %): merge +0.15 pp, OF -0.03, BF -0.03, missed +0.04, overseg +0.07;
+  transitions M->S 1 / S->M 5 / M->U 0 of 293 merged pairs. random +0.04, early5 +0.11, a05 +0.07, a2 +0.26, a4 +0.59 (merge pp). Frozen rule: PRIMARY FAIL (merge, M->S > S->M, direction, late-layer all fail).
+- Half A diagnostic: 134 merge / 1,998 clean queries; removing the merging prediction (GT-assisted) splits 49 / 172 pairs, 48 stay merged, 75 lose an object.
+- Codex reading (codex_r28c): valid negative result; the direction mixes confidence and object size (matched-pair cosine 0.585); recommends stopping weight edits.
+
+## r28-diag (12/15, owner chose to run the mechanism diagnosis; planned by Codex) - written before any diagnostic result
+- Half A only (estimation half; B is not touched). Two passes: intact and main1 (L8, alpha 1, same J/u as r28). Hooks at L8 linear2 output, L8 norm in/out, decoder_norm out;
+  keep class logits, final score, masks, true query ids. Pair queries by (rel, query_id); intact labels fixed (134 merge / 1,998 clean / the 49 GT-assisted splittable pairs).
+- Report per group: u.dh, relative residual change before/after LayerNorm, d foreground prob, d score, mask IoU old/new, coverage of the two GT, rank vs competing queries.
+- Question: is the edit selective (merging queries change more than clean ones) and where does the change vanish? Descriptive only, no new edit is chosen from it.
+- Check first: intact reproduces 134 merge events / 172 merged pairs and the theoretical dh matches the hook. Any mismatch -> stop.
+### r28-diag result + closure (12/15 ~03:00; heads/r28_diag.py by Codex, PASS; tmp/r28/diag/diag_report.md)
+- Edit reached the queries as predicted (theory vs hook max err 5e-7). Internal change small and anti-selective: median relative residual change merge 0.90 % vs clean 1.44 %;
+  outputs barely move (merge |d score| median 0.00076, mask IoU 0.99965); 0/172 merged pairs recovered, 0/49 GT-recoverable pairs. LayerNorm does not remove it (0.90 -> 0.84 %).
+- Sign: u.dh > 0 for 114/134 merge and 1,959/1,998 clean queries (verified by Claude) -> the selected columns wrote toward -u on average; alpha=1 removes that, alpha>1 reverses it,
+  consistent with merge rising with alpha on B. Not proven causal (random and early5 edits also worsen slightly).
+- 49 recoverable pairs: both objects have a distinct rival > 0.5, but the larger of the two rival gaps has median 0.264; both gaps <= 0.06 in only 4/49 (verified by Claude).
+- Closure (post-result decision, NOT pre-registered): stop weight editing and replacement experiments. No further tuning, training, sealed evaluation or final-model change from r28.
+
+- 12/16 00:40 Taipei: owner go for the r24 sealed run. sealed_r24.sh check = CHECK_OK; runner started 00:34 (pid 1520871, SEALED_WAIT). The 20 not-started r23 lines (s77/s88) are held with the prefix #SEALHOLD as in R15 (backups runs_v100b*.txt.before_sealed_r24); the runner releases them when it ends or fails.
+
+## r29 (12/16 ~23:25 Taipei, owner asked for it as a supplementary experiment) - Swin-S backbone. EXPLORATORY, dev only, written before any r29 run exists (only a 40-iteration smoke)
+- Why: owner asked what the best recipe does with a bigger backbone. All earlier runs use dual Swin-T; the paper uses Swin-L.
+- What changes: backbone depth only, MODEL.SWIN.DEPTHS [2,2,18,2] (Swin-S; embed 96, window 7, ImageNet-1k 224 pretraining family as Swin-T), and its init:
+  Mask2Former COCO instance Swin-S model_final_1e7f22.pkl (sha256 49c1232884c33702...), backbone duplicated into swin_rgb / swin_d by tools/remap_coco_init.py,
+  saved with module version metadata by r29_stage/make_init.py -> dafusion_swinS_dualinit_v2meta.pth. Load check: swin_rgb 357, swin_d 357, pixel_decoder 117, predictor 171 tensors
+  arrive unchanged (control on the Swin-T init: 189 / 189 / 117 / 171). Model 130.2M params (Swin-T 87.5M). Configs daf_cfg/tod_swinT_SA.yaml, tod_swinT_SB.yaml (= groups A / B + the two lines above).
+- Runs: SA12k = A12k recipe, SLDResCP12k = LDResCP12k recipe, same flags as the Swin-T lines, seeds 11 and 22 (4 runs, 12000 iterations, batch 2).
+- Smoke 12/16 23:18 (two Swin-T trainings on the card at the same time): both rc 0, checkpoints saved, reload + 3-image inference rc 0, max_mem 10.9 GB (SA) / 9.5 GB (SLDResCP).
+- Checkpoint rule as for the 12k runs: TOD-val OF picks model_0008999 vs model_final, tie -> earlier. OCID-dev, same merge cell (d2) as r26, unrounded, every cell reported.
+- Reading:
+  (a) The change on Swin-S: SLDResCP12k - SA12k per seed, shown next to the Swin-T pair (LDResCP12k - A12k) of the same seed. Say "the change also helps with the bigger backbone"
+      only if merge is lower on both seeds and mean dOF >= 0 and mean dBF >= 0. Two seeds: direction only, no claim about the size.
+  (b) Backbone effect: Swin-S - Swin-T per recipe and seed, reported as measured (better or worse).
+- r29 does not change the final model (LDResCP12k, Swin-T), the r24 / r26 readings or any sealed result. No sealed / OSD / TOD-test evaluation of r29 runs.
+- Queue: inserted after the running LDepthRes_s77 (w1) / LDepthRes_s88 (w2), before the rest of r23. One SA and one SLDResCP run share the card at a time. Missing run -> no claim for (a).
+- Storage: /opt/uoisl/runs_r29 symlinked from runs/daf; keep_r29.sh copies model-only 8999/final + config/log/metrics to runs/daf_r29_keep.
+
+## Readings 12/17 ~12:40 (r26, r29, r25 Q2) - OCID-dev, merge = stage0|d2, same-seed differences, rules above unchanged
+- r26 (a) holds: LDResCP12k - A12k merge -8.91 / -7.08 / -12.68 / -16.24 (s11/s22/s33/s44; mean 22.74 -> 11.51), mean dOF +7.94, mean dBF +13.11.
+  r26 (b): A12k - A merge +1.60 / -4.86 / -6.99 / -1.73, mean -3.00. LDResCP12k - LDResCP mean -3.09.
+- r29 (a) holds, two seeds, direction only: SLDResCP12k - SA12k merge -11.01 / -6.26, dOF +5.95 / +5.94, dBF +10.25 / +10.52 (same seeds on Swin-T: merge -8.91 / -7.08).
+  r29 (b): SA12k - A12k OF +0.73 / +1.16, BF +1.77 / +1.58, merge +1.64 / -0.97. SLDResCP12k - LDResCP12k OF +0.09 / +0.49, BF +0.55 / +0.21, merge -0.46 / -0.15.
+- r25 Q2 holds, two seeds: ULDResCP - UA (TOD-val-selected, primary) OF +6.97 / +6.39, BF +8.39 / +7.02, merge -1.67 / -1.83.
+  Sensitivity (model_final for all; scripts/r25_finals.sh, /opt/uoisl/r25_finals): OF +5.50 / +3.17, BF +7.44 / +6.33, merge -1.11 / -1.01. Same direction in every cell.
+  Not paper settings; TRAIN_DEPTH_SCALE 0.1 in all r25 runs.
+
+## r30 (12/17 ~13:25 Taipei, owner approved) - fresh seeds for the final model. Dev only, written before any r30 run exists
+- Why: LDResCP12k was picked on OCID-dev with seeds s11-s44, so its 4-seed mean (merge 11.51) can be optimistic. For LDResCP (20k) four later seeds gave mean 16.2 against 14.6 for the first four.
+- Runs: LDResCP12k and A12k x seeds s55 / s66 / s77 / s88 (8 runs), flags identical to the s11-s44 lines. They replace the not-started r23 lines (LOCAL, LCP, FusedResCP, LRGB50, LCP80 at s77 / s88), which are dropped before any of them ran.
+- Checkpoint rule unchanged: TOD-val OF picks model_0008999 vs model_final, tie -> earlier. OCID-dev, merge = ocid_dev|stage0|d2, unrounded, every cell reported.
+- Reading:
+  (a) Fresh-seed estimate = mean over s55-s88 only, LDResCP12k next to A12k. This pair is quoted on the slide next to the s11-s44 pair, whatever the direction. The 8-seed pooled mean is also listed, marked as partly selected.
+  (b) Say "holds on new seeds" only if merge is lower on all 4 new same-seed pairs and mean dOF >= 0 and mean dBF >= 0; otherwise give the count.
+  (c) Check of the r24 choice: LDResCP12k - LDResCP (20k) on s55-s88, reported as measured. If 12k is not lower on average, the talk says so.
+- The final model, its sealed result and all earlier readings stay. No sealed / OSD / TOD-test evaluation of r30 runs. A missing run -> no claim for (b).
+- Latest training start moved by the owner from 12/17 18:00 to 12/18 12:00. No further experiment after r30 for the 12/21 talk.
+- Storage: /opt/uoisl/runs_r30 symlinked from runs/daf; keep_r30.sh copies model-only 8999 / final + config / log / metrics to runs/daf_r30_keep.
+
+## Failure cases, 60 merged pairs labelled (2026-12-17)
+- Pairs: LDResCP_s11 model_final (20k, the previous final model) on OCID-dev, d2 merged pairs; random draw, one frame per unique object pair, round robin over the 28 scene groups (picked 12/11).
+- Raters: Claude (Opus 5.5) and GPT (gpt-6.3-astra, read-only, saw only the images and the rule). Not human labels: the two planned human raters did not return theirs. Rule and "count only what both say" written before any image was opened; Claude's file was saved before GPT's answers were read.
+- Main reason: same on 48/60, Cohen's kappa 0.72.
+- Flags, both raters true (Claude / GPT / kappa): stacked 24 (27 / 24 / 0.90), depth shows no edge at the contact 17 (17 / 25 / 0.71), one object small or mostly hidden 9 (9 / 12 / 0.83), colour so similar that the edge is lost 0 (4 / 0 / 0.00), ground truth doubtful 0.
+- Neither rater set any flag: 19 pairs, i.e. the edge is visible in colour and in depth and the model still merges. (This count was added after the rule, it was not in the written plan.)
+- Check with measured areas: all 7 pairs with area ratio < 0.2 were flagged small by both raters. On all 5,251 pairs of this run, ratio < 0.2 is 6.3 % of merged pairs and 19.4 % of separated pairs, so small size is not what makes pairs merge.
+- Only failures were labelled, so these counts describe the failures. They do not show what causes a merge.

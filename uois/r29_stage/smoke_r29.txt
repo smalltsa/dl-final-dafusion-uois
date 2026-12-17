@@ -1,0 +1,7 @@
+SA12k gpu_used_before=18280 MiB
+SA12k train rc=0 ckpts=[3] cfg=[ COPY_PASTE: false  BOUNDARY_SOURCE: fused  BOUNDARY_WEIGHT: 0.0  DC_MODE: deformable  WEIGHTS: /root/uois/ckpt/daf/mask2former/dafusion_swinS_dualinit_v2meta.pth  DEPTHS:  - 2  - 2 ] it19=[total_loss: 25.41 ] it39=[total_loss: 17.51  time: 1.6155 max_mem: 10888M ] nan_lines=1
+SA12k infer rc=0 RESULT TESTSMOKE_r29_SA12k ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.9576  Boundary F 0.6510  %75 1.0000 | empty views 0 with a prediction 0 | 6 s
+SLDResCP12k gpu_used_before=18280 MiB
+SLDResCP12k train rc=0 ckpts=[3] cfg=[ COPY_PASTE: true  BOUNDARY_SOURCE: depth_res2  BOUNDARY_WEIGHT: 5.0  DC_MODE: local_depth  WEIGHTS: /root/uois/ckpt/daf/mask2former/dafusion_swinS_dualinit_v2meta.pth  DEPTHS:  - 2  - 2 ] it19=[total_loss: 73.07 ] it39=[total_loss: 64.55  time: 1.5128 max_mem: 9463M ] nan_lines=1
+SLDResCP12k infer rc=0 RESULT TESTSMOKE_r29_SLDResCP12k ocid_dev n 3 with objects 3 GT objects 6 Overlap F 0.2669  Boundary F 0.1674  %75 0.0000 | empty views 0 with a prediction 0 | 4 s
+SMOKE_R29_DONE 12/16_23:21

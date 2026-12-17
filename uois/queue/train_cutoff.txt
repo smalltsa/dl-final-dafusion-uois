@@ -1,1 +1,1 @@
-2026-12-13 06:00  # r19 12/11 (owner approved the 60k runs): latest training start (Taipei)
+2026-12-18 12:00  # r30 12/17 (owner approved r30): latest training start (Taipei); was 2026-12-17 18:00 (r22)

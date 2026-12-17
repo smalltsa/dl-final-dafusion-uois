@@ -1,0 +1,7 @@
+# r29 (12/16): Swin-S backbone supplement. Group B with only the backbone depth and its init changed.
+# The file keeps the tod_swinT_ prefix because the workers build the path as tod_swinT_$group.yaml (group = SB).
+_BASE_: tod_swinT_B.yaml
+MODEL:
+  WEIGHTS: "/root/uois/ckpt/daf/mask2former/dafusion_swinS_dualinit_v2meta.pth"
+  SWIN:
+    DEPTHS: [2, 2, 18, 2]
