@@ -1,0 +1,26 @@
+{
+ "todval|stage0|d2": {
+  "images": 2100,
+  "gt_objects": 10552,
+  "adj_pairs": 6132,
+  "merged_pairs": 164,
+  "merged_pair_rate": 0.02674494455316373,
+  "merge_events": 163,
+  "unique_merged_pairs_dedup": 72,
+  "scenes_with_merge": 1,
+  "overseg_rate": 0.022649734647460198,
+  "missed_rate": 0.006823351023502654
+ },
+ "todval|stage1|d2": {
+  "images": 2100,
+  "gt_objects": 10552,
+  "adj_pairs": 6132,
+  "merged_pairs": 164,
+  "merged_pair_rate": 0.02674494455316373,
+  "merge_events": 163,
+  "unique_merged_pairs_dedup": 72,
+  "scenes_with_merge": 1,
+  "overseg_rate": 0.022649734647460198,
+  "missed_rate": 0.006823351023502654
+ }
+}

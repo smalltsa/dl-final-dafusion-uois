@@ -528,3 +528,15 @@
 - Neither rater set any flag: 19 pairs, i.e. the edge is visible in colour and in depth and the model still merges. (This count was added after the rule, it was not in the written plan.)
 - Check with measured areas: all 7 pairs with area ratio < 0.2 were flagged small by both raters. On all 5,251 pairs of this run, ratio < 0.2 is 6.3 % of merged pairs and 19.4 % of separated pairs, so small size is not what makes pairs merge.
 - Only failures were labelled, so these counts describe the failures. They do not show what causes a merge.
+
+## r30 result (12/18 11:20 Taipei) - fresh seeds s55 / s66 / s77 / s88, read by the rule written 12/17 before any run
+All 8 runs finished; every cell model_final by the TOD-val rule. OCID-dev, merge = ocid_dev|stage0|d2.
+- Per seed, A12k -> LDResCP12k merge: s55 20.78 -> 15.85, s66 24.39 -> 19.21, s77 23.16 -> 14.05, s88 26.13 -> 14.11.
+  dOF +6.43 / +5.83 / +7.30 / +8.47, dBF +10.96 / +10.22 / +11.78 / +13.06.
+- (a) Fresh-seed estimate: merge 23.61 -> 15.81 (-7.81), OF 81.1 -> 88.1, BF 71.8 -> 83.3. Selection seeds s11-s44: 22.74 -> 11.51 (-11.23).
+  8-seed pooled (partly selected): 23.18 -> 13.66 (-9.52), OF +7.48, BF +12.31.
+- (b) Holds on new seeds: merge lower on 4 / 4 pairs, mean dOF +7.01 >= 0, mean dBF +11.51 >= 0.
+- (c) LDResCP12k - LDResCP (20k) on s55-s88: -0.63 / +3.22 / -2.59 / -1.64, mean -0.41, 12k lower on 3 / 4 (s11-s44: mean -3.09, 4 / 4).
+  So the 12k choice is only weakly supported on fresh seeds; the talk says so (slides 7, 12, 17, B1, B5; Q&A 12, 14).
+- Reading: the improvement over the same-schedule baseline holds on unseen seeds but is about 2/3 of the selection-seed size, so 11.51 is optimistic.
+  Final model, sealed result and earlier readings unchanged. No further experiments for the 12/21 talk.

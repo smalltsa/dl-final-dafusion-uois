@@ -41,7 +41,7 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | DHEAD | B | B with the boundary head on the depth branch res2 (BOUNDARY_SOURCE depth_res2) | s11, s22, s33, s44 |
 | LOCAL | A | A with DC_MODE local: same-position fusion norm(rgb + proj(cat(rgb, d))) instead of deformable cross-attention | s11, s22, s33, s44 |
 | BLOCAL | B | B + DC_MODE local | s11, s22, s33, s44 |
-| LD | BLOCAL | B + DC_MODE local + boundary head on depth res2 (= LOCAL + DHEAD) | s11, s22, s33, s44 |
+| LD | BLOCAL | B + DC_MODE local + boundary head on depth res2 (= LOCAL + DHEAD) | s11, s22, s33, s44, s77, s88 |
 | LDepthRes | LOCAL | A + DC_MODE local_depth: same-position fusion anchored on depth, norm(d + proj(cat(rgb, d))) | s11, s22, s33, s44, s77, s88 |
 | LDRes | LD | LD with DC_MODE local_depth | s11, s22, s33, s44, s77, s88 |
 | LDCP | LD | LD + copy-paste augmentation (p 0.5, n 3) | s11, s22, s33, s44, s77, s88 |
@@ -59,7 +59,7 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LCycle | LOCAL | LOCAL, short schedule (7.5k iters, lr 3e-5, warmup 200) | s22 |
 | LDRes12k | LDRes | LDRes with 12k instead of 20k iterations (cosine compressed; selection ckpt model_0008999) - compute comparison | s11, s22, s33, s44 |
 | FusedResCP | LDResCP | LDResCP with the boundary head on fused res2 instead of depth res2 (BOUNDARY_SOURCE fused) | s11, s22, s33, s44 |
-| LDResCP12k | LDResCP | LDResCP with 12k instead of 20k iterations (selection ckpt model_0008999) - compute comparison | s11, s22, s33, s44 |
+| LDResCP12k | LDResCP | LDResCP with 12k instead of 20k iterations (selection ckpt model_0008999) - compute comparison | s11, s22, s33, s44, s55, s66, s77, s88 |
 | DEPTH | A | depth-only input (single modality: the fusion stages are bypassed) | s11, s22, s33, s44 |
 | DepthB | DEPTH | depth-only input + boundary head (weight 5) | s22 |
 | RGB | A | RGB-only input (single modality: the fusion stages are bypassed) | s11, s22, s33, s44 |
@@ -68,7 +68,7 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | HOLE | A | A without the depth-hole augmentation pattern | s11 |
 | IMP90 | A | A with Mask2Former importance-sample ratio 0.9 | s11 |
 | DROPD | A | A + depth modality dropout 0.15 | s11 |
-| A12k | A | A with 12k instead of 20k iterations (r26 control for LDResCP12k; selection ckpt model_0008999) | s11, s22, s33, s44 |
+| A12k | A | A with 12k instead of 20k iterations (r26 control for LDResCP12k; selection ckpt model_0008999) | s11, s22, s33, s44, s55, s66, s77, s88 |
 | A60k | A | A with 60k instead of 20k iterations (r19 / r20: is the baseline only under-trained?) | s11, s22, s33, s44 |
 | ACP60k | ACP | ACP with 60k iterations (r20, teammates' cards) | s11, s22, s33, s44 |
 | LDRes60k | LDRes | LDRes with 60k iterations (r20, teammates' cards) | s11, s22, s33, s44 |
@@ -119,6 +119,8 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LD_s22 | final | 97.42 | 94.41 | 2.71 | 86.51 | 80.92 | 77.17 | 21.06 | 0.47 | 2.21 | v100b |
 | LD_s33 | final | 97.44 | 94.42 | 2.90 | 85.63 | 79.84 | 75.31 | 22.95 | 0.36 | 1.89 | v100b |
 | LD_s44 | final | 97.48 | 94.43 | 2.63 | 86.76 | 81.13 | 77.82 | 20.43 | 0.40 | 2.00 | old_card |
+| LD_s77 | final | 97.55 | 94.57 | 2.67 | 86.39 | 81.11 | 76.95 | 20.57 | 0.41 | 1.46 | v100b |
+| LD_s88 | final | 97.38 | 94.31 | 2.53 | 85.82 | 80.25 | 76.15 | 21.71 | 0.36 | 2.07 | v100b |
 | LDepthRes_s11 | final | 97.49 | 94.56 | 2.94 | 87.86 | 83.74 | 80.75 | 17.63 | 0.34 | 1.85 | v100b |
 | LDepthRes_s22 | final | 97.50 | 94.40 | 2.92 | 88.04 | 83.70 | 81.14 | 17.31 | 0.27 | 2.20 | v100b |
 | LDepthRes_s33 | final | 97.51 | 94.61 | 3.08 | 87.54 | 82.97 | 79.07 | 19.41 | 0.22 | 1.87 | v100b |
@@ -183,6 +185,10 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDResCP12k_s22 | final | 96.43 | 93.02 | 3.67 | 89.13 | 84.98 | 84.91 | 13.03 | 0.23 | 1.71 | v100b |
 | LDResCP12k_s33 | final | 96.62 | 93.03 | 2.79 | 89.79 | 84.68 | 87.88 | 9.86 | 0.29 | 2.03 | v100b |
 | LDResCP12k_s44 | final | 96.45 | 92.94 | 3.07 | 90.83 | 86.90 | 88.58 | 8.86 | 0.18 | 1.58 | v100b |
+| LDResCP12k_s55 | final | 96.20 | 92.61 | 2.87 | 88.63 | 83.99 | 83.10 | 15.84 | 0.18 | 1.71 | v100b |
+| LDResCP12k_s66 | final | 96.62 | 93.20 | 3.56 | 86.78 | 81.78 | 78.15 | 19.22 | 0.31 | 1.69 | v100b |
+| LDResCP12k_s77 | final | 96.48 | 93.03 | 3.34 | 88.25 | 83.66 | 83.85 | 14.05 | 0.38 | 1.85 | v100b |
+| LDResCP12k_s88 | final | 96.80 | 93.23 | 3.15 | 88.71 | 83.88 | 83.73 | 14.11 | 0.25 | 1.48 | v100b |
 | DEPTH_s11 | final | 95.22 | 89.42 | 6.62 | 86.62 | 80.91 | 74.61 | 23.42 | 0.38 | 2.11 | v100b |
 | DEPTH_s22 | final | 95.08 | 89.39 | 6.70 | 85.30 | 80.17 | 71.38 | 27.16 | 0.25 | 2.36 | v100b |
 | DEPTH_s33 | final | 95.22 | 89.25 | 6.87 | 86.96 | 82.00 | 75.76 | 22.19 | 0.29 | 2.30 | v100b |
@@ -204,6 +210,10 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | A12k_s22 | final | 95.83 | 91.61 | 3.57 | 82.52 | 73.09 | 75.57 | 20.11 | 1.57 | 3.35 | v100b |
 | A12k_s33 | final | 96.24 | 92.13 | 3.83 | 82.12 | 72.88 | 72.77 | 22.55 | 1.53 | 3.64 | v100b |
 | A12k_s44 | final | 96.07 | 91.95 | 4.14 | 79.93 | 69.63 | 69.56 | 25.10 | 1.76 | 3.04 | v100b |
+| A12k_s55 | final | 95.81 | 91.38 | 4.48 | 82.20 | 73.03 | 74.82 | 20.78 | 1.85 | 3.89 | v100b |
+| A12k_s66 | final | 96.19 | 92.18 | 4.32 | 80.95 | 71.55 | 70.41 | 24.40 | 1.49 | 2.65 | v100b |
+| A12k_s77 | final | 96.06 | 92.10 | 3.90 | 80.95 | 71.88 | 72.10 | 23.16 | 1.57 | 2.77 | v100b |
+| A12k_s88 | final | 96.03 | 92.06 | 3.86 | 80.24 | 70.83 | 69.39 | 26.13 | 1.55 | 3.55 | v100b |
 | A60k_s11 | final | 97.73 | 95.06 | 2.51 | 81.64 | 73.74 | 69.60 | 26.74 | 1.87 | 2.61 | v100b |
 | A60k_s22 | final | 97.89 | 95.08 | 2.58 | 80.98 | 72.24 | 69.64 | 27.27 | 2.21 | 2.12 | v100b |
 | A60k_s33 | final | 97.98 | 95.28 | 2.58 | 77.28 | 68.14 | 60.74 | 34.85 | 2.79 | 2.38 | v100b |
@@ -285,10 +295,14 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDRes | LD | s22 | +0.51 | +1.43 | -1.12 |
 | LDRes | LD | s33 | +1.90 | +3.50 | -4.67 |
 | LDRes | LD | s44 | +0.30 | +1.80 | -0.59 |
+| LDRes | LD | s77 | -0.24 | +0.29 | -0.93 |
+| LDRes | LD | s88 | +1.55 | +1.64 | -1.33 |
 | LDCP | LD | s11 | +0.72 | +0.07 | -2.48 |
 | LDCP | LD | s22 | +2.35 | +3.57 | -7.85 |
 | LDCP | LD | s33 | +1.07 | +2.06 | -4.21 |
 | LDCP | LD | s44 | +1.02 | +2.13 | -2.46 |
+| LDCP | LD | s77 | +1.68 | +2.23 | -5.01 |
+| LDCP | LD | s88 | -0.17 | -0.10 | -2.55 |
 | LDResCP | LDRes | s11 | +0.79 | +0.65 | -1.03 |
 | LDResCP | LDRes | s22 | +1.13 | +1.06 | -3.33 |
 | LDResCP | LDRes | s33 | +2.23 | +2.60 | -5.12 |
@@ -333,6 +347,10 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | LDResCP12k | LDResCP | s22 | +0.98 | +1.57 | -3.58 |
 | LDResCP12k | LDResCP | s33 | +0.04 | -1.26 | -3.29 |
 | LDResCP12k | LDResCP | s44 | +0.93 | +0.97 | -4.36 |
+| LDResCP12k | LDResCP | s55 | +0.56 | -0.07 | -0.63 |
+| LDResCP12k | LDResCP | s66 | -1.80 | -2.22 | +3.22 |
+| LDResCP12k | LDResCP | s77 | +0.07 | -0.29 | -2.59 |
+| LDResCP12k | LDResCP | s88 | +0.11 | +0.15 | -1.64 |
 | DEPTH | A | s11 | +4.46 | +8.01 | +1.81 |
 | DEPTH | A | s22 | +4.09 | +8.37 | +2.19 |
 | DEPTH | A | s33 | +7.62 | +11.72 | -7.35 |
@@ -354,6 +372,8 @@ The rule is applied **once**, at the first check at/after Wed 12/09 08:00 Taipei
 | A12k | A | s22 | +1.31 | +1.29 | -4.86 |
 | A12k | A | s33 | +2.77 | +2.60 | -6.99 |
 | A12k | A | s44 | -0.42 | -1.70 | -1.73 |
+| A12k | A | s55 | +1.43 | +1.46 | -5.26 |
+| A12k | A | s66 | +1.21 | +1.25 | -3.98 |
 | A60k | A | s11 | -0.51 | +0.84 | +5.12 |
 | A60k | A | s22 | -0.23 | +0.44 | +2.30 |
 | A60k | A | s33 | -2.06 | -2.14 | +5.31 |

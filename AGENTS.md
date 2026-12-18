@@ -91,7 +91,7 @@ push and PR (`.github/workflows/public-check.yml`); enable the same check before
   OF −0.89..+0.07. No clear effect; without s33 the two are about equal. FusedResCP (head on the fused features) is running to finish this question.
 - 12k instead of 20k iterations, 4 seeds each (s11 / s22 / s33 / s44). LDRes12k−LDRes: merge −3.41 / −3.37 / −3.12 / −0.34, OF +1.46 / +0.79 / +0.17 / −0.53,
   BF +1.03 / +0.39 / −0.19 / −1.42, TOD-val OF −0.35..−0.58. LDResCP12k−LDResCP: merge −1.12 / −3.58 / −3.29 / −4.36 (mean −3.09),
-  OF −0.49 / +0.98 / +0.04 / +0.93, BF −1.08 / +1.57 / −1.26 / +0.97, TOD-val OF −0.61..−0.78. So 40 % less training lowers merge on 8/8 pairs,
+  OF −0.49 / +0.98 / +0.04 / +0.93, BF −1.08 / +1.57 / −1.26 / +0.97, TOD-val OF −0.61..−0.78. So 40 % less training lowers merge on 8/8 pairs (fresh seeds s55-s88, r30: LDResCP12k-LDResCP -0.63 / +3.22 / -2.59 / -1.64, mean -0.41, 3/4),
   OF / BF move both ways and synthetic TOD-val is always a little worse. Exploratory. Update 12/14: the owner chose LDResCP12k as the
   final model for the talk (r24 amendment 1); the 20k LDResCP stays the pre-registered R15 winner.
 - Depth-only input (DEPTH−A, s11 / s22): OCID-dev OF +4.46 / +4.09 but merge +1.81 / +2.19, and worse on TOD-val.
